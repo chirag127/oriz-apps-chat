@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
-import VitePWA from '@vite-pwa/astro'
+import { AstroPWAIntegration as VitePWA } from '@vite-pwa/astro'
 
 export default defineConfig({
   site: 'https://chat.oriz.in',
@@ -14,7 +14,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: null,
-      includeAssets: ['favicon.svg', 'robots.txt', 'icons/*.svg'],
+      includeAssets: ['favicon.svg', 'robots.txt', 'icons/icon.svg'],
       manifest: {
         name: 'oriz Chat',
         short_name: 'Chat',
@@ -28,8 +28,8 @@ export default defineConfig({
         categories: ['productivity'],
         description:
           'Free multi-turn AI chat in your browser — model picker, markdown, presets, history, export. 100% client-side.',
-        background_color: '#070912',
-        theme_color: '#070912',
+        background_color: '#ffffff',
+        theme_color: '#ffffff',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-256.png', sizes: '256x256', type: 'image/png', purpose: 'any' },

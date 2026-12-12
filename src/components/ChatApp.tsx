@@ -400,7 +400,7 @@ export default function ChatApp() {
           <textarea
             ref={taRef}
             className="composer__input au-scroll"
-            placeholder="Message the aurora…  (Enter to send · Shift+Enter for newline · drop a .txt/.md file)"
+            placeholder="Message…  (Enter to send · Shift+Enter for newline · drop a .txt/.md file)"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}

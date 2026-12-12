@@ -1,9 +1,8 @@
 ---
-import '@fontsource-variable/nunito'
-import '@fontsource-variable/fraunces'
-import '@chirag127/oz-tokens-base/base.css'
-import '@chirag127/oz-chrome/styles.css'
-import '../styles/theme.css'
+import '../styles/global.css'
+import Base from '@chirag127/oriz-shell/BaseLayout.astro'
+import Footer from '@chirag127/oriz-shell/Footer.astro'
+import Header from '@chirag127/oriz-shell/Header.astro'
 
 interface Props {
   title?: string
@@ -13,7 +12,6 @@ const {
   title = 'oriz Chat — Free AI Chat in Your Browser, No Signup',
   description = 'Free online AI chat — 100% in your browser, no signup, no upload. Any g4f model with auto failover, streaming replies, markdown + code, prompt presets, private on-device history, Markdown/JSON export.',
 } = Astro.props
-const canonical = new URL(Astro.url.pathname, Astro.site)
 const ogImage = new URL('/screenshots/desktop.png', Astro.site)
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -25,38 +23,26 @@ const jsonLd = {
   description,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 }
+const nav = [{ label: 'Chat', href: '/' }]
+const more = [{ label: 'GitHub', href: 'https://github.com/chirag127/oriz-chat' }]
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
+<Base title={title} description={description} siteName="Oriz Chat" siteUrl="https://chat.oriz.in" jsonLd={[jsonLd]}>
+  <Fragment slot="head">
     <meta property="og:image" content={ogImage} />
-    <meta property="og:site_name" content="oriz Chat" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#070912" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <script is:inline>
       if ('serviceWorker' in navigator)
         addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
     </script>
-    <meta name="generator" content={Astro.generator} />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
-  </head>
-  <body>
-    <slot />
-  </body>
-</html>
+  </Fragment>
+  <Header slot="header" name="Oriz Chat" homeHref="/" section="Chat" nav={nav} />
+  <slot />
+  <Footer slot="footer" name="Oriz Chat" blurb="Free AI chat in your browser. No signup, no upload." sectionTitle="Chat" links={nav} more={more} credit="Chats stay on your device." />
+</Base>
