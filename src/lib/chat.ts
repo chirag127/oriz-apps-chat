@@ -4,6 +4,8 @@ export interface ChatMessage {
   role: Role
   content: string
   ts: number
+  /** Which provider produced this assistant message (shown in the UI). */
+  provider?: string
 }
 
 export interface Conversation {

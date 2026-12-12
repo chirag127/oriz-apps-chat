@@ -20,12 +20,12 @@ flowchart TD
     You([You: prompt / preset / dropped file])
     subgraph Shell["Astro static shell + React 19 islands"]
         Composer[Composer island<br/>presets · drag-drop context]
-        Picker[Model picker<br/>every g4f model + failover]
+        Picker[Provider picker<br/>in-browser, Pollinations, own key]
         Render[Markdown render<br/>marked + DOMPurify sanitize]
         History[History browser]
         Export[Export → Markdown / JSON]
     end
-    AI{{"keyless AI (core)<br/>@chirag127/oz-ai (g4f/gpt4free)"}}
+    AI{{"AI<br/>WebLLM, Pollinations, own key"}}
     IDB[(IndexedDB via idb<br/>on-device history)]
     CF[(Cloudflare Pages<br/>static host)]
 
@@ -39,8 +39,11 @@ flowchart TD
 
 ## Features
 
-- **Streaming chat** — token-by-token responses via `@chirag127/oz-ai` (keyless g4f, no API key).
-- **Model picker** — every g4f model, with automatic failover if a provider is down.
+- **Streaming chat** — token-by-token responses. Auto mode tries an in-browser model (WebLLM, WebGPU) first, then Pollinations.
+- **Your own key** — optional OpenAI-compatible base URL, model and key. The key stays in this browser and is never backed up.
+- **Provider per message** — every assistant message shows which provider answered.
+- **Drive backup** — opt-in backup and restore of chats to your own Google Drive (scope `drive.file`), via `@chirag127/sync`.
+- **No ads during a chat** — ads are switched off once a chat has messages.
 - **Prompt presets** — general, code, brainstorm, explain, rewrite, translate (system prompts).
 - **Markdown render** — sanitized markdown + fenced code, tables, lists (`marked` + `DOMPurify`, lazy-loaded).
 - **Private history** — conversations persisted in IndexedDB (`idb`); browse, reopen, delete.
@@ -56,7 +59,7 @@ flowchart TD
 - **Tailwind CSS v4** with a bespoke per-site theme.
 - **[marked](https://marked.js.org/)** + **[DOMPurify](https://github.com/cure53/DOMPurify)** — markdown render + sanitize (lazy-loaded).
 - **[idb](https://github.com/jakearchibald/idb)** — IndexedDB wrapper for on-device history.
-- **Shared `@chirag127/oz-*` packages** — `oz-ai` (keyless g4f/gpt4free AI, multi-provider failover), `oz-file`, `oz-tokens-base`, `oz-chrome`.
+- **Shared `@chirag127/oz-*` packages** — `oz-file`, `oz-tokens-base`, `oz-chrome`.
 - **Vitest** unit tests + **Playwright** end-to-end tests.
 - **Cloudflare Pages** — static hosting.
 
@@ -93,7 +96,7 @@ npm run deploy    # build + wrangler pages deploy (Cloudflare Pages)
 
 ## Configuration
 
-Fully client-side — **no environment variables required**. AI uses `@chirag127/oz-ai` (keyless g4f/gpt4free with multi-provider failover), so there is no API key to configure.
+Fully client-side. Optional: set `PUBLIC_GOOGLE_CLIENT_ID` (a Google OAuth web client ID) to turn on Drive backup. Without it the Drive buttons stay disabled. No AI key is needed.
 
 ## Part of the oriz family
 

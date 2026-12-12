@@ -9,8 +9,8 @@
 
 ## Features
 
-- [Streaming chat](https://chat.oriz.in): token-by-token AI responses via g4f multi-provider, no API key.
-- [Model picker](https://chat.oriz.in): every g4f model with automatic failover when a provider is down.
+- [Streaming chat](https://chat.oriz.in): token-by-token AI responses from an in-browser model, Pollinations, or your own API key.
+- [Model picker](https://chat.oriz.in): choose Auto, in-browser only, Pollinations only, or your own key.
 - [Prompt presets](https://chat.oriz.in): general, code, brainstorm, explain, rewrite, translate system prompts.
 - [Markdown render](https://chat.oriz.in): sanitized markdown, fenced code, tables and lists.
 - [Private history](https://chat.oriz.in): conversations persist in IndexedDB on your device; browse, reopen, delete.

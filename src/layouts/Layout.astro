@@ -10,7 +10,7 @@ interface Props {
 }
 const {
   title = 'oriz Chat — Free AI Chat in Your Browser, No Signup',
-  description = 'Free online AI chat — 100% in your browser, no signup, no upload. Any g4f model with auto failover, streaming replies, markdown + code, prompt presets, private on-device history, Markdown/JSON export.',
+  description = 'Free online AI chat — 100% in your browser, no signup, no upload. Runs a small model in your browser first, falls back to Pollinations, or use your own API key. Streaming replies, markdown + code, prompt presets, private on-device history, Markdown/JSON export.',
 } = Astro.props
 const ogImage = new URL('/screenshots/desktop.png', Astro.site)
 const jsonLd = {

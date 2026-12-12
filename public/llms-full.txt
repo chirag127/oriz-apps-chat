@@ -4,7 +4,7 @@
 
 ## What it is
 
-oriz Chat is a free AI chat app that runs entirely in your web browser. It supports multi-turn conversations, a full model picker with automatic multi-provider failover, sanitized markdown rendering, on-device conversation history, prompt presets, and export to Markdown or JSON. There is no backend, no account, and no API key — the only network calls are the AI completion requests you initiate, routed through g4f providers.
+oriz Chat is a free AI chat app that runs entirely in your web browser. It supports multi-turn conversations, an in-browser model first with a Pollinations fallback and an optional own-key mode, sanitized markdown rendering, on-device conversation history, prompt presets, and export to Markdown or JSON. There is no backend, no account, and no API key — the only network calls are the AI completion requests you initiate, sent to Pollinations or to the API base URL you choose (only when the in-browser model is not used).
 
 ## Hero
 
@@ -13,7 +13,7 @@ Talk to the aurora. Free, streaming AI chat — right in your browser. Pick any 
 ## Features
 
 ### Any model, auto failover
-Full g4f model picker with multi-provider failover — no API key, no signup. If one provider is down, the request automatically retries against another.
+In-browser model first, then Pollinations. Optional own API key. Each message shows its provider.
 
 ### Markdown + code
 Responses render as sanitized markdown with fenced code blocks, tables and lists. Markdown parsing (marked) and sanitization (DOMPurify) are lazy-loaded.
@@ -25,7 +25,7 @@ Conversations save to IndexedDB on your device. Nothing leaves the browser. Brow
 Jump-start with system-prompt presets. Export any chat as Markdown or JSON.
 
 ### Streaming chat
-Token-by-token responses via @chirag127/oz-ai (g4f multi-provider client, no API key).
+Token-by-token responses from WebLLM (in browser), Pollinations, or your own OpenAI-compatible endpoint.
 
 ### Drag & drop
 Drop a .txt or .md file into the composer to load it as context.
@@ -45,7 +45,7 @@ WCAG-AA contrast, keyboard navigation, works from mobile (390px) to desktop (144
 ## How to use
 
 1. Open https://chat.oriz.in in any modern browser.
-2. Pick a model from the model picker (any g4f model; failover is automatic).
+2. Pick a provider mode (Auto, in-browser, Pollinations, or your own key).
 3. Optionally choose a prompt preset to set the system prompt.
 4. Type your message and send — responses stream token-by-token.
 5. Continue the multi-turn conversation; it saves automatically to IndexedDB on your device.
@@ -54,16 +54,16 @@ WCAG-AA contrast, keyboard navigation, works from mobile (390px) to desktop (144
 
 ## Privacy
 
-100% client-side. No backend, no accounts, no telemetry. Conversations save to IndexedDB on your own device and never touch a server. The only network calls are the AI completion requests you initiate, routed through g4f providers. History and exports stay on your device.
+100% client-side. No backend, no accounts, no telemetry. Conversations save to IndexedDB on your own device and never touch a server. The only network calls are the AI completion requests you initiate, sent to Pollinations or to the API base URL you choose (only when the in-browser model is not used). History and exports stay on your device.
 
 ## Tech
 
 - Astro (static output), client-only React 19 islands, Tailwind CSS v4.
-- AI via @chirag127/oz-ai — a g4f multi-provider browser client, keyless.
+- AI via @mlc-ai/web-llm (in browser) and Pollinations; optional own key.
 - Markdown via marked + DOMPurify (lazy-loaded).
 - History via idb (IndexedDB).
 - Installable PWA (offline shell + runtime caching).
-- Shared atomic @chirag127/* packages (oz-ai, oz-file, oz-tokens-base, oz-chrome) for mechanism only; the visual theme is bespoke to this site.
+- Shared atomic @chirag127/* packages (oz-file, oz-tokens-base, oz-chrome) for mechanism only; the visual theme is bespoke to this site.
 
 ## FAQ
 
@@ -73,7 +73,7 @@ Do you store my chats? No. Conversations live only in your browser's IndexedDB. 
 
 Do I need an account? No. There is no auth on this free tool.
 
-Which models can I use? Every model exposed by g4f, with automatic failover between providers.
+Which models can I use? A small Qwen model in your browser, Pollinations, or any model on your own API key.
 
 Can I use it offline? The app shell is a PWA and installs/caches offline, but AI completions need a network connection to reach a provider.
 

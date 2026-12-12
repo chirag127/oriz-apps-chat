@@ -56,6 +56,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{html,css,js,svg,png,ico,txt,webmanifest,woff,woff2}'],
+        // The in-browser model runtime is about 6 MiB. Load it only when a visitor uses it, never precache it.
+        globIgnores: ['**/_astro/lib.*.js', '**/_astro/llm.worker-*.js'],
         navigateFallback: '/',
         runtimeCaching: [
           {

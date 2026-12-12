@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { chat, listModels, OzAiError } from '@chirag127/oz-ai'
 import { downloadBlob, onDropZone, readAsText } from '@chirag127/oz-file'
 import {
   Alert,
@@ -8,6 +7,7 @@ import {
   Button,
   Card,
   CardContent,
+  Input,
   Label,
   NativeSelect,
   NativeSelectOption,
@@ -28,10 +28,23 @@ import {
   listConversations,
   saveConversation,
 } from '../lib/history'
+import {
+  DEFAULT_SETTINGS,
+  MODE_LABELS,
+  makeKeyProvider,
+  planChain,
+  providerLabel,
+  streamPollinations,
+  streamWithFallback,
+  type ProviderId,
+  type ProviderImpls,
+  type ProviderMode,
+  type ProviderSettings,
+} from '../lib/providers'
+import { loadSettings, saveSettings } from '../lib/settings'
+import { applyChatAds, chatAdsAllowed } from '../lib/ads'
 
-// 'auto' = let oz-ai pick + fail over across its full provider/model space.
-// Passing a concrete model to oz-ai pins it and DISABLES model-cycling, so the
-// default must stay 'auto' for the failover chain to actually recover.
+// The conversation record keeps a model field for export. The real provider is stored per message.
 const DEFAULT_MODEL = 'auto'
 
 type Status = 'idle' | 'thinking' | 'streaming' | 'error'
@@ -41,8 +54,10 @@ export default function ChatApp() {
   const [input, setInput] = useState('')
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState('')
-  const [models, setModels] = useState<string[]>([DEFAULT_MODEL])
-  const [modelsLoading, setModelsLoading] = useState(true)
+  const [settings, setSettings] = useState<ProviderSettings>(DEFAULT_SETTINGS)
+  const [localNote, setLocalNote] = useState('')
+  const [driveNote, setDriveNote] = useState('')
+  const [driveBusy, setDriveBusy] = useState(false)
   const [presetId, setPresetId] = useState('general')
   const [history, setHistory] = useState<Conversation[]>([])
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -66,18 +81,23 @@ export default function ChatApp() {
     }
   }, [])
 
-  // load model list (all g4f models) with failover; never blocks the UI
+  // provider settings live in this browser only
+  useEffect(() => {
+    setSettings(loadSettings())
+  }, [])
+  const updateSettings = (next: ProviderSettings) => {
+    setSettings(next)
+    saveSettings(next)
+  }
+
+  // progress text while the in-browser model downloads and loads
   useEffect(() => {
     let live = true
-    listModels()
-      .then((list) => {
-        if (!live) return
-        if (list.length) {
-          const uniq = Array.from(new Set([DEFAULT_MODEL, ...list]))
-          setModels(uniq)
-        }
+    import('../lib/localEngine').then((m) => {
+      m.setLocalProgressListener((p, text) => {
+        if (live) setLocalNote(p >= 1 ? '' : `In-browser model: ${Math.round(p * 100)}% ${text}`)
       })
-      .finally(() => live && setModelsLoading(false))
+    })
     return () => {
       live = false
     }
@@ -145,84 +165,62 @@ export default function ChatApp() {
     abortRef.current = ac
 
     const apiMsgs = toApiMessages(base.messages, preset.system)
-    // Only pin a model when the user picked a concrete one; 'auto' → omit so
-    // oz-ai runs its default chain AND cycles the full model space on failure.
-    const modelOpt = base.model === DEFAULT_MODEL ? {} : { model: base.model }
+    const webgpu = typeof navigator !== 'undefined' && 'gpu' in navigator
+    const impls: ProviderImpls = {
+      local: (m, sig) =>
+        (async function* () {
+          const mod = await import('../lib/localEngine')
+          yield* mod.streamLocal(m, sig)
+        })(),
+      pollinations: streamPollinations,
+      key: makeKeyProvider(settings.key),
+    }
 
-    const applyAssistant = (acc: string, aiTs: number) =>
+    const applyAssistant = (acc: string, aiTs: number, provider: string) =>
       setConvo((c) => {
         const msgs = [...c.messages]
         const last = msgs[msgs.length - 1]
-        if (last?.role === 'assistant') {
-          msgs[msgs.length - 1] = { ...last, content: acc }
+        if (last?.role === 'assistant' && last.ts === aiTs) {
+          msgs[msgs.length - 1] = { ...last, content: acc, provider }
         } else {
-          msgs.push({ role: 'assistant', content: acc, ts: aiTs })
+          msgs.push({ role: 'assistant', content: acc, ts: aiTs, provider })
         }
         return { ...c, messages: msgs, updatedAt: Date.now() }
       })
 
-    try {
-      const stream = await chat(apiMsgs, {
-        ...modelOpt,
-        stream: true,
-        signal: ac.signal,
-      })
-      setStatus('streaming')
-      let acc = ''
-      const aiTs = Date.now()
-      for await (const delta of stream) {
-        acc += delta
-        applyAssistant(acc, aiTs)
-      }
-      setStatus('idle')
+    const finish = () => {
       abortRef.current = null
+      setStatus('idle')
       setConvo((c) => {
         const done = { ...c, updatedAt: Date.now() }
         persist(done)
         return done
       })
+    }
+
+    try {
+      const chain = planChain(settings.mode, { webgpu })
+      let acc = ''
+      let used: ProviderId | null = null
+      const aiTs = Date.now()
+      for await (const d of streamWithFallback(chain, impls, apiMsgs, ac.signal)) {
+        setStatus('streaming')
+        used = d.provider
+        acc += d.delta
+        applyAssistant(acc, aiTs, providerLabel(d.provider, settings))
+      }
+      void used
+      finish()
     } catch (e) {
       if (ac.signal.aborted) {
-        abortRef.current = null
-        setStatus('idle')
-        setConvo((c) => {
-          persist(c)
-          return c
-        })
+        finish()
         return
       }
-      // Streaming has no model-cycling (oz-ai only cycles non-stream). One
-      // retry as a non-streaming completion WITHOUT a pinned model exhausts the
-      // whole provider/model space before surfacing an error.
-      try {
-        setStatus('thinking')
-        const reply = await chat(apiMsgs, { signal: ac.signal })
-        applyAssistant(reply, Date.now())
-        setStatus('idle')
-        abortRef.current = null
-        setConvo((c) => {
-          const done = { ...c, updatedAt: Date.now() }
-          persist(done)
-          return done
-        })
-        return
-      } catch (e2) {
-        abortRef.current = null
-        if (ac.signal.aborted) {
-          setStatus('idle')
-          return
-        }
-        setStatus('error')
-        setError(
-          e2 instanceof OzAiError
-            ? 'All AI providers are busy right now. Try again in a moment, or switch model.'
-            : e2 instanceof Error
-              ? e2.message
-              : 'Something went wrong.'
-        )
-      }
+      abortRef.current = null
+      setStatus('error')
+      setError(e instanceof Error ? e.message : 'Something went wrong.')
     }
-  }, [input, status, convo, preset.system, persist])
+  }, [input, status, convo, preset.system, persist, settings])
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -265,6 +263,36 @@ export default function ChatApp() {
   const busy = status === 'thinking' || status === 'streaming'
   const empty = convo.messages.length === 0
 
+  // No ads during an active chat (owner answer 21).
+  useEffect(() => {
+    applyChatAds(document.documentElement, chatAdsAllowed({ messages: convo.messages.length, busy }))
+  }, [convo.messages.length, busy])
+  useEffect(() => () => applyChatAds(document.documentElement, true), [])
+
+  const clientId = (import.meta.env.PUBLIC_GOOGLE_CLIENT_ID as string | undefined) ?? ''
+  const runDrive = async (kind: 'backup' | 'restore') => {
+    setDriveBusy(true)
+    setDriveNote('')
+    try {
+      const { createChatDriveSync } = await import('../lib/driveSync')
+      const sync = createChatDriveSync(clientId)
+      const local = await listConversations()
+      if (kind === 'backup') {
+        const n = await sync.backup(local)
+        setDriveNote(`Backed up ${n} chat${n === 1 ? '' : 's'} to your Google Drive.`)
+      } else {
+        const incoming = await sync.restore(local)
+        for (const c of incoming) await saveConversation(c)
+        refreshHistory()
+        setDriveNote(`Restored ${incoming.length} chat${incoming.length === 1 ? '' : 's'} from your Google Drive.`)
+      }
+    } catch (e) {
+      setDriveNote(e instanceof Error ? e.message : 'Google Drive sync failed.')
+    } finally {
+      setDriveBusy(false)
+    }
+  }
+
   const rendered = useMemo(() => {
     if (!renderMd) return null
     return convo.messages.map((m) => (m.role === 'assistant' ? renderMd(m.content) : ''))
@@ -299,6 +327,19 @@ export default function ChatApp() {
             </div>
           ))}
         </div>
+        <div className="flex flex-col gap-2 border-t pt-3">
+          <p className="text-xs text-muted-foreground">Backup to your own Google Drive (optional)</p>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" disabled={!clientId || driveBusy} onClick={() => runDrive('backup')}>
+              Back up
+            </Button>
+            <Button variant="outline" size="sm" disabled={!clientId || driveBusy} onClick={() => runDrive('restore')}>
+              Restore
+            </Button>
+          </div>
+          {!clientId && <p className="text-xs text-muted-foreground">Drive sync is off until a Google client ID is set.</p>}
+          {driveNote && <p className="text-xs" role="status">{driveNote}</p>}
+        </div>
       </Card>
 
       <Card className="chat-main gap-0 py-0">
@@ -313,19 +354,19 @@ export default function ChatApp() {
             ☰
           </Button>
           <div className="flex flex-col gap-1">
-            <Label htmlFor="chat-model" className="text-xs text-muted-foreground">
-              Model
+            <Label htmlFor="chat-provider" className="text-xs text-muted-foreground">
+              Provider
             </Label>
             <NativeSelect
-              id="chat-model"
-              className="max-w-32 sm:max-w-48"
-              value={convo.model}
-              onChange={(e) => setConvo((c) => ({ ...c, model: e.target.value }))}
+              id="chat-provider"
+              className="max-w-40 sm:max-w-64"
+              value={settings.mode}
+              onChange={(e) => updateSettings({ ...settings, mode: e.target.value as ProviderMode })}
               disabled={busy}
             >
-              {models.map((m) => (
+              {(Object.keys(MODE_LABELS) as ProviderMode[]).map((m) => (
                 <NativeSelectOption key={m} value={m}>
-                  {m === DEFAULT_MODEL ? 'Auto (best available)' : m}
+                  {MODE_LABELS[m]}
                 </NativeSelectOption>
               ))}
             </NativeSelect>
@@ -365,6 +406,47 @@ export default function ChatApp() {
           </div>
         </div>
 
+        {settings.mode === 'key' && (
+          <div className="grid gap-2 border-b px-4 py-3 sm:grid-cols-3">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="key-base" className="text-xs text-muted-foreground">
+                Base URL
+              </Label>
+              <Input
+                id="key-base"
+                value={settings.key.baseUrl}
+                onChange={(e) => updateSettings({ ...settings, key: { ...settings.key, baseUrl: e.target.value } })}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="key-model" className="text-xs text-muted-foreground">
+                Model name
+              </Label>
+              <Input
+                id="key-model"
+                value={settings.key.model}
+                onChange={(e) => updateSettings({ ...settings, key: { ...settings.key, model: e.target.value } })}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="key-api" className="text-xs text-muted-foreground">
+                API key
+              </Label>
+              <Input
+                id="key-api"
+                type="password"
+                autoComplete="off"
+                value={settings.key.apiKey}
+                onChange={(e) => updateSettings({ ...settings, key: { ...settings.key, apiKey: e.target.value } })}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground sm:col-span-3">
+              Your key stays in this browser. It goes only to the base URL above. It is never saved to Drive.
+            </p>
+          </div>
+        )}
+        {localNote && <p className="border-b px-4 py-2 text-xs text-muted-foreground">{localNote}</p>}
+
         <div
           className={cn('chat-stream', empty && 'is-empty')}
           ref={scrollRef}
@@ -402,7 +484,9 @@ export default function ChatApp() {
               )}
             >
               <CardContent className="gap-1">
-                <div className="text-xs opacity-75">{m.role === 'user' ? 'You' : 'Assistant'}</div>
+                <div className="text-xs opacity-75">
+                  {m.role === 'user' ? 'You' : m.provider ? `Assistant · ${m.provider}` : 'Assistant'}
+                </div>
                 {m.role === 'assistant' && rendered && rendered[i] ? (
                   <div
                     className="bubble__body md"
@@ -456,7 +540,6 @@ export default function ChatApp() {
             </Button>
           )}
         </div>
-        {modelsLoading && <p className="px-4 pb-2 text-xs text-muted-foreground">Loading full model list…</p>}
       </Card>
     </div>
   )

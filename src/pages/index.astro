@@ -4,9 +4,9 @@ import ChatApp from '../components/ChatApp.tsx'
 import '../styles/chat.css'
 
 const features = [
-  ['Any model, auto failover', 'Full g4f model picker with multi-provider failover. No API key, no signup.'],
+  ['In-browser first', 'A small model runs on your device with WebGPU. If it cannot, Pollinations answers. Or use your own API key.'],
   ['Markdown + code', 'Responses render as sanitized markdown with fenced code, tables and lists.'],
-  ['Private history', 'Conversations save to IndexedDB on your device. Nothing leaves the browser.'],
+  ['Private history', 'Conversations save on your device. Back them up to your own Google Drive if you choose.'],
   ['Presets + export', 'Jump-start with system-prompt presets. Export any chat as Markdown or JSON.'],
 ]
 ---
@@ -15,7 +15,7 @@ const features = [
   <div class="space-y-2">
     <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Free AI chat, in your browser</h1>
     <p class="text-lg text-muted-foreground">
-      Streaming replies from any model. No signup, no upload. Every conversation stays on your own device.
+      Streaming replies, no signup. Each message shows which provider answered. No ads while you chat.
     </p>
   </div>
 
