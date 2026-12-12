@@ -23,7 +23,7 @@
     "@tailwindcss/vite": "^4.1.13",
     "@vite-pwa/astro": "^2.0.0",
     "astro": "^7.4.4",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "idb": "^8.0.4",
     "marked": "^18.1.2",
     "react": "^19.3.1",
