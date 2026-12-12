@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { chat } from '@chirag127/oz-ai'
+import { X } from 'lucide-react'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@chirag127/oriz-shell/ui/accordion'
+import { Alert, AlertDescription } from '@chirag127/oriz-shell/ui/alert'
+import { Badge } from '@chirag127/oriz-shell/ui/badge'
+import { Button } from '@chirag127/oriz-shell/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card'
+import { Input } from '@chirag127/oriz-shell/ui/input'
+import { Label } from '@chirag127/oriz-shell/ui/label'
+import { NativeSelect, NativeSelectOption } from '@chirag127/oriz-shell/ui/native-select'
+import { Textarea } from '@chirag127/oriz-shell/ui/textarea'
 import { downloadBlob, readAsText } from '@chirag127/oz-file'
 import {
   GENRES,
@@ -203,129 +213,157 @@ export default function Studio() {
     [onImport],
   )
 
+  const items = lib.length ? lib : PROMPT_LIBRARY
   return (
-    <div className="studio" onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
-      <aside className="studio__panel">
-        <fieldset className="ctl">
-          <legend>Genre</legend>
-          <div className="chips">
-            {GENRES.map((g) => (
-              <button key={g.id} type="button" className={`chip${genre === g.id ? ' chip--on' : ''}`} onClick={() => setGenre(g.id)} title={g.blurb}>
-                {g.label}
-              </button>
-            ))}
+    // biome-ignore lint/a11y/noStaticElementInteractions: file drop zone, pointer-only shortcut, the editor stays usable by keyboard
+    <div
+      className="relative grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] min-[1800px]:grid-cols-[18rem_minmax(0,1fr)_15rem]"
+      onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
+      onDragLeave={() => setDrag(false)}
+      onDrop={onDrop}
+    >
+      <Card className="gap-4">
+        <CardContent className="gap-4">
+          <fieldset className="grid gap-2">
+            <legend className="mb-1 text-sm font-semibold">Genre</legend>
+            <div className="flex flex-wrap gap-1.5">
+              {GENRES.map((g) => (
+                <Button key={g.id} type="button" size="xs" variant={genre === g.id ? 'default' : 'outline'} aria-pressed={genre === g.id} onClick={() => setGenre(g.id)} title={g.blurb}>
+                  {g.label}
+                </Button>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="grid gap-2">
+            <Label htmlFor="muse-topic">Topic / seed</Label>
+            <Textarea id="muse-topic" ref={editorRef} rows={3} className="field-sizing-fixed resize-y" value={topic} placeholder="a lighthouse keeper, the last night of summer…" onChange={(e) => setTopic(e.target.value)} />
           </div>
-        </fieldset>
 
-        <label className="ctl">
-          <span>Topic / seed</span>
-          <textarea ref={editorRef} className="ctl__topic" rows={3} value={topic} placeholder="a lighthouse keeper, the last night of summer…" onChange={(e) => setTopic(e.target.value)} />
-        </label>
+          <div className="flex gap-2">
+            <div className="grid min-w-0 flex-1 gap-2">
+              <Label htmlFor="muse-style">Style</Label>
+              <NativeSelect id="muse-style" className="w-full" value={style} onChange={(e) => setStyle(e.target.value)}>
+                <NativeSelectOption value="">— auto —</NativeSelectOption>
+                {STYLES.map((s) => (<NativeSelectOption key={s.id} value={s.label}>{s.label}</NativeSelectOption>))}
+              </NativeSelect>
+            </div>
+            <div className="grid min-w-0 flex-1 gap-2">
+              <Label htmlFor="muse-tone">Tone</Label>
+              <NativeSelect id="muse-tone" className="w-full" value={tone} onChange={(e) => setTone(e.target.value)}>
+                <NativeSelectOption value="">— auto —</NativeSelectOption>
+                {TONES.map((t) => (<NativeSelectOption key={t} value={t}>{t}</NativeSelectOption>))}
+              </NativeSelect>
+            </div>
+          </div>
 
-        <div className="ctl ctl--row">
-          <label className="ctl__sel">
-            <span>Style</span>
-            <select value={style} onChange={(e) => setStyle(e.target.value)}>
-              <option value="">— auto —</option>
-              {STYLES.map((s) => (<option key={s.id} value={s.label}>{s.label}</option>))}
-            </select>
-          </label>
-          <label className="ctl__sel">
-            <span>Tone</span>
-            <select value={tone} onChange={(e) => setTone(e.target.value)}>
-              <option value="">— auto —</option>
-              {TONES.map((t) => (<option key={t} value={t}>{t}</option>))}
-            </select>
-          </label>
+          <fieldset className="grid gap-2">
+            <legend className="mb-1 text-sm font-semibold">Length</legend>
+            <div className="flex flex-wrap gap-1.5">
+              {LENGTHS.map((l) => (
+                <Button key={l.id} type="button" size="xs" variant={length === l.id ? 'default' : 'outline'} aria-pressed={length === l.id} onClick={() => setLength(l.id)} title={l.words}>
+                  {l.label}
+                </Button>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="flex flex-wrap gap-2">
+            {!busy ? (
+              <Button type="button" className="flex-1" onClick={onGenerate} disabled={!topic.trim()}>Generate</Button>
+            ) : (
+              <Button type="button" variant="destructive" className="flex-1" onClick={stop}>Stop</Button>
+            )}
+            <Button type="button" variant="outline" onClick={onContinue} disabled={busy || !content.trim()}>Continue</Button>
+            <Button type="button" variant="outline" onClick={onRewrite} disabled={busy || !content.trim() || !style} title={!style ? 'Pick a style to rewrite' : 'Rewrite in the chosen style'}>Rewrite</Button>
+          </div>
+
+          <Accordion type="multiple">
+            <AccordionItem value="library">
+              <AccordionTrigger>Prompt library ({items.length})</AccordionTrigger>
+              <AccordionContent>
+                <ul className="grid max-h-64 gap-1 overflow-auto">
+                  {items.map((p) => (
+                    <li key={p.id}>
+                      <Button type="button" variant="ghost" className="h-auto w-full flex-col items-start gap-0.5 whitespace-normal py-1.5 text-left" onClick={() => { setGenre(p.genre); setTopic(p.prompt) }}>
+                        <strong className="text-sm">{p.title}</strong>
+                        <span className="text-xs font-normal text-muted-foreground">{p.prompt}</span>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="model">
+              <AccordionTrigger>Model (optional)</AccordionTrigger>
+              <AccordionContent className="grid gap-2">
+                <Label htmlFor="muse-model" className="sr-only">Model</Label>
+                <Input id="muse-model" type="text" value={model} placeholder="auto — leave blank" onChange={(e) => setModel(e.target.value)} />
+                <p className="text-xs text-muted-foreground">Blank = auto-router with failover across g4f providers.</p>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </CardContent>
+      </Card>
+
+      <section className="flex min-h-[60vh] min-w-0 flex-col">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <Badge variant="secondary" aria-live="polite">{words} word{words === 1 ? '' : 's'}{busy ? ` · ${mode}…` : ''}</Badge>
+          <div className="flex flex-wrap gap-1.5">
+            <Button type="button" size="sm" variant="outline" onClick={() => setPreview((p) => !p)} disabled={!content.trim()}>{preview ? 'Edit' : 'Preview'}</Button>
+            <Button type="button" size="sm" variant="outline" onClick={onSave} disabled={!content.trim()}>Save</Button>
+            <Button type="button" size="sm" variant="outline" onClick={onExport} disabled={!content.trim()}>Export .md</Button>
+            <Button type="button" size="sm" variant="outline" onClick={onNew}>New</Button>
+          </div>
         </div>
 
-        <fieldset className="ctl">
-          <legend>Length</legend>
-          <div className="chips">
-            {LENGTHS.map((l) => (
-              <button key={l.id} type="button" className={`chip${length === l.id ? ' chip--on' : ''}`} onClick={() => setLength(l.id)} title={l.words}>
-                {l.label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <div className="studio__acts">
-          {!busy ? (
-            <button type="button" className="btn btn--go" onClick={onGenerate} disabled={!topic.trim()}>Generate</button>
-          ) : (
-            <button type="button" className="btn btn--stop" onClick={stop}>Stop</button>
-          )}
-          <button type="button" className="btn" onClick={onContinue} disabled={busy || !content.trim()}>Continue</button>
-          <button type="button" className="btn" onClick={onRewrite} disabled={busy || !content.trim() || !style} title={!style ? 'Pick a style to rewrite' : 'Rewrite in the chosen style'}>Rewrite</button>
-        </div>
-
-        <details className="lib">
-          <summary>Prompt library ({lib.length || PROMPT_LIBRARY.length})</summary>
-          <ul>
-            {(lib.length ? lib : PROMPT_LIBRARY).map((p) => (
-              <li key={p.id}>
-                <button type="button" onClick={() => { setGenre(p.genre); setTopic(p.prompt) }}>
-                  <strong>{p.title}</strong>
-                  <em>{p.prompt}</em>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </details>
-
-        <details className="lib">
-          <summary>Model (optional)</summary>
-          <input className="ctl__model" type="text" value={model} placeholder="auto — leave blank" onChange={(e) => setModel(e.target.value)} />
-          <p className="hint">Blank = auto-router with failover across g4f providers.</p>
-        </details>
-      </aside>
-
-      <section className="studio__main">
-        <div className="studio__bar">
-          <span className="studio__count">{words} word{words === 1 ? '' : 's'}{busy ? ` · ${mode}…` : ''}</span>
-          <div className="studio__tools">
-            <button type="button" className="btn btn--sm" onClick={() => setPreview((p) => !p)} disabled={!content.trim()}>{preview ? 'Edit' : 'Preview'}</button>
-            <button type="button" className="btn btn--sm" onClick={onSave} disabled={!content.trim()}>Save</button>
-            <button type="button" className="btn btn--sm" onClick={onExport} disabled={!content.trim()}>Export .md</button>
-            <button type="button" className="btn btn--sm" onClick={onNew}>New</button>
-          </div>
-        </div>
-
-        {error && <p className="studio__err" role="alert">{error}</p>}
+        {error && (
+          <Alert variant="destructive" className="mb-2">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
         {preview ? (
-          <article className="studio__preview" dangerouslySetInnerHTML={{ __html: previewHtml }} />
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: marked output of the user's own text, shown only to that user
+          <article className="studio-preview" dangerouslySetInnerHTML={{ __html: previewHtml }} />
         ) : (
-          <textarea
-            className={`studio__editor${busy ? ' studio__editor--flow' : ''}`}
+          <Textarea
+            className={`field-sizing-fixed min-h-[55vh] flex-1 resize-y px-5 py-4 text-base leading-7${busy ? ' studio-flow' : ''}`}
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Your page begins here. Pick a genre, seed a topic, and Generate — or just start writing and let the muse Continue."
             aria-label="Writing canvas"
           />
         )}
-        {drag && <div className="studio__drop">Drop a .md or .txt to load it</div>}
+        {drag && <div className="studio-drop">Drop a .md or .txt to load it</div>}
       </section>
 
-      <aside className="studio__drafts">
-        <h2>Drafts</h2>
-        {drafts.length === 0 ? (
-          <p className="hint">No saved drafts yet. Write something, then Save — it stays in this browser only.</p>
-        ) : (
-          <ul>
-            {drafts.map((d) => (
-              <li key={d.id} className={d.id === activeId ? 'on' : ''}>
-                <button type="button" className="draft__open" onClick={() => onLoad(d)}>
-                  <strong>{d.title}</strong>
-                  <span>{d.genre} · {new Date(d.updatedAt).toLocaleDateString()}</span>
-                </button>
-                <button type="button" className="draft__del" aria-label={`Delete ${d.title}`} onClick={() => onDelete(d.id)}>×</button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </aside>
+      <Card size="sm" className="lg:col-span-full min-[1800px]:col-auto">
+        <CardHeader>
+          <CardTitle>
+            <h2 className="text-lg font-semibold">Drafts</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {drafts.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No saved drafts yet. Write something, then Save — it stays in this browser only.</p>
+          ) : (
+            <ul className="grid gap-1.5">
+              {drafts.map((d) => (
+                <li key={d.id} className={`flex items-stretch overflow-hidden rounded-md border ${d.id === activeId ? 'border-primary' : ''}`}>
+                  <Button type="button" variant="ghost" className="h-auto min-w-0 flex-1 flex-col items-start gap-0 rounded-none py-1.5 text-left" onClick={() => onLoad(d)}>
+                    <strong className="max-w-full truncate text-sm">{d.title}</strong>
+                    <span className="text-xs font-normal text-muted-foreground">{d.genre} · {new Date(d.updatedAt).toLocaleDateString()}</span>
+                  </Button>
+                  <Button type="button" variant="ghost" size="icon" className="h-auto rounded-none border-l hover:text-destructive" aria-label={`Delete ${d.title}`} onClick={() => onDelete(d.id)}>
+                    <X />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </div>
   )
 }
