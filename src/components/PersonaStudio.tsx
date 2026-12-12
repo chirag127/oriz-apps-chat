@@ -14,6 +14,14 @@ import {
 import { PRESETS } from '../lib/presets';
 import { shareUrl, readShared } from '../lib/share';
 import { loadAll, saveOne, removeOne, exportJson, importJson } from '../lib/store';
+import { Alert, AlertDescription } from '@chirag127/oriz-shell/ui/alert';
+import { Badge } from '@chirag127/oriz-shell/ui/badge';
+import { Button } from '@chirag127/oriz-shell/ui/button';
+import { Card, CardContent, CardFooter, CardHeader } from '@chirag127/oriz-shell/ui/card';
+import { Input } from '@chirag127/oriz-shell/ui/input';
+import { Label } from '@chirag127/oriz-shell/ui/label';
+import { NativeSelect, NativeSelectOption } from '@chirag127/oriz-shell/ui/native-select';
+import { Textarea } from '@chirag127/oriz-shell/ui/textarea';
 
 type View = 'gallery' | 'edit' | 'chat';
 
@@ -177,41 +185,43 @@ export default function PersonaStudio() {
 
   return (
     <div className="studio">
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {toast && (
+        <Alert className="toast" role="status">
+          <AlertDescription className="text-primary-foreground">{toast}</AlertDescription>
+        </Alert>
+      )}
 
       {view === 'gallery' && (
         <section aria-label="Character gallery">
           <div className="bar">
             <h2 className="h">{saved.length ? 'Your characters' : 'Try a starter character'}</h2>
             <div className="bar__actions">
-              <button className="pbtn pbtn--primary" style={{ padding: '.55rem 1.1rem' }} onClick={startNew}>+ New character</button>
-              {saved.length > 0 && <button className="pbtn pbtn--ghost" style={{ padding: '.5rem .9rem' }} onClick={doExport}>Export</button>}
-              <button className="pbtn pbtn--ghost" style={{ padding: '.5rem .9rem' }} onClick={() => fileRef.current?.click()}>Import</button>
+              <Button onClick={startNew}>+ New character</Button>
+              {saved.length > 0 && <Button variant="outline" onClick={doExport}>Export</Button>}
+              <Button variant="outline" onClick={() => fileRef.current?.click()}>Import</Button>
               <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && onImport(e.target.files[0])} />
             </div>
           </div>
-          {!saved.length && <p className="muted">These are examples. Chat with one, or hit <b>New character</b> to build your own — everything stays in your browser.</p>}
+          {!saved.length && <p className="muted">These are examples. Chat with one, or hit <b>New character</b> to build your own. Everything stays in your browser.</p>}
           <div className="grid">
             {list.map((p) => (
-              <article key={p.id} className="pcard">
-                <div className="pcard__inner ccard">
-                  <div className="ccard__top" style={{ background: `linear-gradient(135deg, ${p.accent}, #22d3ee)` }}>
-                    <Avatar p={p} size={58} />
-                  </div>
-                  <div className="ccard__body">
-                    <h3 className="ccard__name">{p.name}</h3>
-                    <p className="ccard__tag">{p.tagline || '—'}</p>
-                    <div className="ccard__traits">
-                      {p.traits.slice(0, 4).map((t) => <span key={t} className="chip">{t}</span>)}
-                    </div>
-                  </div>
-                  <div className="ccard__foot">
-                    <button className="pbtn pbtn--primary" style={{ padding: '.45rem 1rem', flex: 1 }} onClick={() => openChat(p)}>Chat</button>
-                    <button className="pbtn pbtn--ghost" style={{ padding: '.4rem .7rem' }} onClick={() => editExisting(p)} aria-label={`Edit ${p.name}`}>✏️</button>
-                    {saved.length > 0 && <button className="pbtn pbtn--ghost" style={{ padding: '.4rem .7rem' }} onClick={() => del(p.id)} aria-label={`Delete ${p.name}`}>🗑️</button>}
-                  </div>
+              <Card key={p.id} className="h-full gap-0 py-0">
+                <div className="ccard__top" style={{ background: `linear-gradient(135deg, ${p.accent}, #22d3ee)` }}>
+                  <Avatar p={p} size={58} />
                 </div>
-              </article>
+                <CardContent className="flex-1 gap-0 px-4 pt-3 pb-1">
+                  <h3 className="ccard__name">{p.name}</h3>
+                  <p className="ccard__tag">{p.tagline || '-'}</p>
+                  <div className="ccard__traits">
+                    {p.traits.slice(0, 4).map((t) => <Badge key={t} variant="secondary">{t}</Badge>)}
+                  </div>
+                </CardContent>
+                <CardFooter className="gap-2 px-4 pt-3 pb-4">
+                  <Button className="flex-1" onClick={() => openChat(p)}>Chat</Button>
+                  <Button variant="outline" size="icon" onClick={() => editExisting(p)} aria-label={`Edit ${p.name}`}>✏️</Button>
+                  {saved.length > 0 && <Button variant="outline" size="icon" onClick={() => del(p.id)} aria-label={`Delete ${p.name}`}>🗑️</Button>}
+                </CardFooter>
+              </Card>
             ))}
           </div>
         </section>
@@ -220,92 +230,102 @@ export default function PersonaStudio() {
       {view === 'edit' && draft && (
         <section className="editor" aria-label="Character editor">
           <div className="bar">
-            <button className="pbtn pbtn--ghost" style={{ padding: '.4rem .9rem' }} onClick={() => setView('gallery')}>← Back</button>
+            <Button variant="outline" onClick={() => setView('gallery')}>← Back</Button>
             <h2 className="h">{draft.name ? `Editing ${draft.name}` : 'New character'}</h2>
           </div>
           <div className="editor__grid">
-            <label className="lbl">Name
-              <input className="field" value={draft.name} maxLength={60} placeholder="e.g. Vera Sable" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-            </label>
-            <label className="lbl">Concept / tagline
-              <input className="field" value={draft.tagline} placeholder="razor-sharp noir detective" onChange={(e) => setDraft({ ...draft, tagline: e.target.value })} />
-            </label>
-            <label className="lbl">Voice / tone
-              <select className="field" value={draft.voice} onChange={(e) => setDraft({ ...draft, voice: e.target.value })}>
-                {VOICES.map((v) => <option key={v}>{v}</option>)}
-              </select>
-            </label>
+            <Label className="lbl">Name
+              <Input value={draft.name} maxLength={60} placeholder="e.g. Vera Sable" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+            </Label>
+            <Label className="lbl">Concept / tagline
+              <Input value={draft.tagline} placeholder="razor-sharp noir detective" onChange={(e) => setDraft({ ...draft, tagline: e.target.value })} />
+            </Label>
+            <Label className="lbl">Voice / tone
+              <NativeSelect className="w-full" value={draft.voice} onChange={(e) => setDraft({ ...draft, voice: e.target.value })}>
+                {VOICES.map((v) => <NativeSelectOption key={v} value={v}>{v}</NativeSelectOption>)}
+              </NativeSelect>
+            </Label>
             <div className="lbl">Card colour
               <div className="swatches">
                 {ACCENTS.map((c) => (
-                  <button key={c} className={`swatch${draft.accent === c ? ' swatch--on' : ''}`} style={{ background: c }} onClick={() => setDraft({ ...draft, accent: c })} aria-label={`Colour ${c}`} />
+                  <Button
+                    key={c}
+                    variant="outline"
+                    size="icon-sm"
+                    className={`swatch${draft.accent === c ? ' swatch--on' : ''}`}
+                    style={{ background: c }}
+                    onClick={() => setDraft({ ...draft, accent: c })}
+                    aria-label={`Colour ${c}`}
+                    aria-pressed={draft.accent === c}
+                  />
                 ))}
               </div>
             </div>
             <div className="lbl lbl--full">Traits
               <div className="traitrow">
-                <input className="field" value={traitInput} placeholder="add a trait, press Enter" onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addTrait())} onChange={(e) => setTraitInput(e.target.value)} />
-                <button className="pbtn pbtn--ghost" style={{ padding: '.5rem .9rem' }} onClick={addTrait}>Add</button>
+                <Input value={traitInput} placeholder="add a trait, press Enter" onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addTrait())} onChange={(e) => setTraitInput(e.target.value)} />
+                <Button variant="outline" onClick={addTrait}>Add</Button>
               </div>
               <div className="ccard__traits">
                 {draft.traits.map((t) => (
-                  <button key={t} className="chip" onClick={() => setDraft({ ...draft, traits: draft.traits.filter((x) => x !== t) })}>{t} ✕</button>
+                  <Button key={t} variant="secondary" size="xs" onClick={() => setDraft({ ...draft, traits: draft.traits.filter((x) => x !== t) })} aria-label={`Remove trait ${t}`}>{t} ✕</Button>
                 ))}
               </div>
             </div>
-            <label className="lbl lbl--full">Opening line (greeting)
-              <textarea className="field" rows={2} value={draft.greeting} placeholder="*lights a cigarette* Sit down. Talk." onChange={(e) => setDraft({ ...draft, greeting: e.target.value })} />
-            </label>
-            <label className="lbl lbl--full">Scene / setting
-              <input className="field" value={draft.scenario} placeholder="A dim office above a jazz bar, 1947." onChange={(e) => setDraft({ ...draft, scenario: e.target.value })} />
-            </label>
+            <Label className="lbl lbl--full">Opening line (greeting)
+              <Textarea rows={2} value={draft.greeting} placeholder="*lights a cigarette* Sit down. Talk." onChange={(e) => setDraft({ ...draft, greeting: e.target.value })} />
+            </Label>
+            <Label className="lbl lbl--full">Scene / setting
+              <Input value={draft.scenario} placeholder="A dim office above a jazz bar, 1947." onChange={(e) => setDraft({ ...draft, scenario: e.target.value })} />
+            </Label>
           </div>
-          {err && <p className="err" role="alert">{err}</p>}
+          {err && <Alert variant="destructive" className="mt-3"><AlertDescription>{err}</AlertDescription></Alert>}
           <div className="editor__foot">
-            <button className="pbtn pbtn--primary" style={{ padding: '.6rem 1.4rem' }} onClick={saveDraft}>Save & chat</button>
+            <Button size="lg" onClick={saveDraft}>Save &amp; chat</Button>
           </div>
         </section>
       )}
 
       {view === 'chat' && active && (
         <section className="chat" aria-label={`Chat with ${active.name}`}>
-          <header className="chat__head pcard">
-            <div className="pcard__inner chat__headinner">
-              <button className="pbtn pbtn--ghost" style={{ padding: '.35rem .7rem' }} onClick={() => { stop(); setView('gallery'); }}>←</button>
+          <Card className="chat__head gap-0 py-0">
+            <CardHeader className="chat__headinner">
+              <Button variant="outline" size="icon" onClick={() => { stop(); setView('gallery'); }} aria-label="Back to characters">←</Button>
               <Avatar p={active} size={40} />
               <div className="chat__who">
                 <b>{active.name}</b>
                 <span className="muted">{active.tagline}</span>
               </div>
               <div className="chat__headbtns">
-                <button className="pbtn pbtn--ghost" style={{ padding: '.35rem .8rem' }} onClick={share}>Share</button>
-                <button className="pbtn pbtn--ghost" style={{ padding: '.35rem .8rem' }} onClick={() => setMessages(active.greeting ? [{ role: 'assistant', content: active.greeting }] : [])}>Restart</button>
+                <Button variant="outline" onClick={share}>Share</Button>
+                <Button variant="outline" onClick={() => setMessages(active.greeting ? [{ role: 'assistant', content: active.greeting }] : [])}>Restart</Button>
               </div>
-            </div>
-          </header>
+            </CardHeader>
+          </Card>
 
           <div className="chat__log" ref={scrollRef}>
             {messages.map((m, i) => (
               <div key={i} className={`bubble bubble--${m.role === 'user' ? 'me' : 'them'}`}>{m.content}</div>
             ))}
             {thinking && (
-              <div className="bubble bubble--them dots" aria-label={`${active.name} is typing`}><span></span><span></span><span></span></div>
+              <div className="bubble bubble--them dots" role="status" aria-label={`${active.name} is typing`}><span></span><span></span><span></span></div>
             )}
-            {err && <p className="err" role="alert">{err}</p>}
+            {err && <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>}
           </div>
 
           <form className="chat__input" onSubmit={(e) => { e.preventDefault(); send(); }}>
-            <textarea
-              className="field"
+            <Textarea
+              className="min-h-10 resize-none"
               rows={1}
               value={input}
+              aria-label={`Message ${active.name}`}
               placeholder={`Message ${active.name}…`}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
             />
             {thinking
-              ? <button type="button" className="pbtn pbtn--ghost" style={{ padding: '.6rem 1rem' }} onClick={stop}>Stop</button>
-              : <button type="submit" className="pbtn pbtn--primary" style={{ padding: '.6rem 1.2rem' }} disabled={!input.trim()}>Send</button>}
+              ? <Button type="button" variant="outline" onClick={stop}>Stop</Button>
+              : <Button type="submit" disabled={!input.trim()}>Send</Button>}
           </form>
         </section>
       )}

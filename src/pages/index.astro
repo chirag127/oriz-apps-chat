@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PersonaStudio from '../components/PersonaStudio.tsx';
+import { Badge } from '@chirag127/oriz-shell/ui/badge';
 ---
 
 <Layout>
@@ -12,9 +13,9 @@ import PersonaStudio from '../components/PersonaStudio.tsx';
       signup, no upload. Everything runs in your browser.
     </p>
     <div class="flex flex-wrap gap-2 pt-1">
-      <span class="chip">Persona builder</span>
-      <span class="chip">Streaming roleplay</span>
-      <span class="chip">Share by link</span>
+      <Badge variant="secondary">Persona builder</Badge>
+      <Badge variant="secondary">Streaming roleplay</Badge>
+      <Badge variant="secondary">Share by link</Badge>
     </div>
   </div>
 
