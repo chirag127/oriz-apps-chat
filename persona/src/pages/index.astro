@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PersonaStudio from '../components/PersonaStudio.tsx';
+import { Badge } from '@chirag127/oriz-shell/ui/badge';
+---
+
+<Layout>
+  <div class="space-y-2">
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">AI character chat for roleplay</h1>
+    <p class="text-lg text-muted-foreground">
+      Build an AI character with a name, personality, voice and opening scene, then roleplay in a
+      streaming speech-bubble chat. Save your cast locally and share a character by link. Free, no
+      signup, no upload. Everything runs in your browser.
+    </p>
+    <div class="flex flex-wrap gap-2 pt-1">
+      <Badge variant="secondary">Persona builder</Badge>
+      <Badge variant="secondary">Streaming roleplay</Badge>
+      <Badge variant="secondary">Share by link</Badge>
+    </div>
+  </div>
+
+  <section id="characters" class="mt-8 scroll-mt-4">
+    <PersonaStudio client:load />
+  </section>
+
+  <section id="how" class="mt-12 scroll-mt-4 border-t pt-6">
+    <h2 class="text-xl font-semibold">How it works</h2>
+    <ol class="oriz-reading mt-3 max-w-prose list-decimal space-y-1 pl-6">
+      <li><b>Create</b> a character with traits, a voice, an opening line and a scene.</li>
+      <li><b>Chat</b>: the character replies in role via <code>@chirag127/oz-ai</code> (g4f, multi-provider failover, no key).</li>
+      <li><b>Save</b> to your browser (IndexedDB). Export or import as JSON anytime.</li>
+      <li><b>Share</b>: the whole character is packed into the link with LZ-string. Nothing leaves your device otherwise.</li>
+    </ol>
+  </section>
+</Layout>

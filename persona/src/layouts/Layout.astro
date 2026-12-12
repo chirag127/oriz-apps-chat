@@ -1,0 +1,65 @@
+---
+import '../styles/global.css';
+import Base from '@chirag127/oriz-shell/BaseLayout.astro';
+import Footer from '@chirag127/oriz-shell/Footer.astro';
+import Header from '@chirag127/oriz-shell/Header.astro';
+import Sidebar from '@chirag127/oriz-shell/Sidebar.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title = 'Oriz Persona: AI character chat and roleplay, free, no signup',
+  description = 'Free AI character chat: build a persona with name, traits & voice, roleplay in speech-bubble chat, save & share by link. 100% in your browser, no signup, no upload.',
+} = Astro.props;
+const origin = 'https://persona.oriz.in';
+const ogImage = `${origin}/icons/icon-512.png`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Oriz Persona',
+    description,
+    applicationCategory: 'EntertainmentApplication',
+    operatingSystem: 'Web',
+    url: `${origin}/`,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+const nav = [
+  { label: 'Characters', href: '/#characters' },
+  { label: 'How it works', href: '/#how' },
+];
+const side = [
+  { label: 'Characters', href: '/#characters' },
+  { label: 'How it works', href: '/#how' },
+  { label: 'Source code', href: 'https://github.com/chirag127/oriz-persona' },
+];
+---
+
+<Base title={title} description={description} siteName="Oriz Persona" siteUrl={origin} jsonLd={jsonLd}>
+  <Fragment slot="head">
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta property="og:image" content={ogImage} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <script is:inline src="/registerSW.js"></script>
+  </Fragment>
+  <Header slot="header" name="Oriz Persona" homeHref="/" section="Persona" nav={nav} />
+  <Sidebar slot="sidebar" items={side} label="Persona sections" />
+  <slot />
+  <Footer
+    slot="footer"
+    name="Oriz Persona"
+    blurb="Create AI characters, roleplay in chat, save and share by link. Everything stays in your browser."
+    sectionTitle="Persona"
+    links={nav}
+    more={[{ label: 'Source', href: 'https://github.com/chirag127/oriz-persona' }]}
+    credit="100% client-side, no signup."
+  />
+</Base>
