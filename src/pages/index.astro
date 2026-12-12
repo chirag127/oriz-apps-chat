@@ -1,32 +1,54 @@
 ---
 import Base from '../layouts/Base.astro'
+import MuseSidebar from '../components/MuseSidebar.astro'
 import Studio from '../components/Studio.tsx'
+import { GENRES } from '../lib/genres'
 import '../styles/studio.css'
+
+const toc = [
+  { id: 'studio', label: 'Writing studio' },
+  { id: 'genres', label: 'Genres' },
+  { id: 'about', label: 'About Muse' },
+]
 ---
 
 <Base>
-  <section class="muse-hero">
-    <p class="muse-hero__kicker">The writing atelier</p>
-    <h1 class="muse-hero__title">
-      Free <em>AI writing studio</em> — stories, poems &amp; lyrics
-    </h1>
-    <p class="muse-hero__sub">
-      Generate, continue, or rewrite prose in any voice. Runs entirely in your
-      browser — no upload, no signup, no cost.
-    </p>
-    <a class="muse-cta" href="#studio">Take up the quill ↓</a>
-    <div class="muse-hero__flourish" aria-hidden="true"></div>
-  </section>
+  <div class="flex w-full flex-col px-4 py-6 sm:px-6 lg:flex-row lg:gap-8">
+    <MuseSidebar toc={toc} />
+    <article class="min-w-0 flex-1">
+      <div class="space-y-2">
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Free AI writing studio: stories, poems &amp; lyrics</h1>
+        <p class="lede text-lg text-muted-foreground">
+          Generate, continue, or rewrite prose in any voice. Runs entirely in your browser: no upload, no signup, no cost.
+        </p>
+      </div>
 
-  <section id="studio">
-    <Studio client:load />
+      <section id="studio" class="mt-6 scroll-mt-4">
+        <Studio client:load />
+      </section>
 
-    <p class="muse-intro">
-      Muse is a free, private AI writing tool for drafting short stories, poetry,
-      song lyrics, blog posts, and essays. Seed a topic and it drafts a passage,
-      hands you the pen to continue, or recasts your text in a chosen style —
-      tuned by genre, tone, and length. A prompt library and saved drafts live
-      only on this device.
-    </p>
-  </section>
+      <h2 id="genres" class="mt-10 scroll-mt-4 text-xl font-semibold">Genres</h2>
+      <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
+        {GENRES.map((g) => (
+          <li>
+            <a href="#studio" class="block h-full rounded-lg border bg-card p-4 hover:bg-muted">
+              <h3 class="text-lg font-semibold">{g.label}</h3>
+              <p class="mt-1 text-sm text-muted-foreground">{g.blurb}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <section id="about" class="mt-10 scroll-mt-4 space-y-3">
+        <h2 class="text-xl font-semibold">About Muse</h2>
+        <p class="muse-intro text-muted-foreground">
+          Muse is a free, private AI writing tool for drafting short stories, poetry,
+          song lyrics, blog posts, and essays. Seed a topic and it drafts a passage,
+          hands you the pen to continue, or recasts your text in a chosen style,
+          tuned by genre, tone, and length. A prompt library and saved drafts live
+          only on this device.
+        </p>
+      </section>
+    </article>
+  </div>
 </Base>

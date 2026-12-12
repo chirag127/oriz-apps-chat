@@ -1,89 +1,9 @@
-@import '@chirag127/oz-tokens-base';
-@import '@chirag127/oz-chrome/styles.css';
-@import './theme.css';
+@import '@chirag127/oriz-design/globals.css';
+@source '../../node_modules/@chirag127/oriz-shell/src';
 
-body {
-  min-height: 100vh;
-}
+html { font-size: 18px; }
+body { font-family: var(--font-sans); line-height: 1.6; }
+code, kbd, samp { font-family: var(--font-mono); }
 
-.muse-hero {
-  text-align: center;
-  padding: clamp(2.5rem, 7vw, 5rem) 1rem 1.5rem;
-}
-.muse-hero__kicker {
-  font-family: var(--oz-font-body);
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  color: var(--muse-gold);
-  margin: 0 0 0.75rem;
-}
-.muse-hero__title {
-  font-family: var(--oz-font-display);
-  font-weight: 600;
-  font-size: clamp(2.4rem, 7vw, 4.6rem);
-  line-height: 1.04;
-  letter-spacing: -0.01em;
-  margin: 0 auto;
-  max-width: 18ch;
-  color: var(--muse-ink);
-  text-wrap: balance;
-}
-.muse-hero__title em {
-  font-style: italic;
-  color: var(--muse-blush);
-}
-.muse-hero__sub {
-  max-width: 46ch;
-  margin: 1.1rem auto 0;
-  font-size: 1.15rem;
-  line-height: 1.6;
-  color: var(--muse-ink-mute);
-  text-wrap: balance;
-}
-.muse-hero__flourish {
-  width: 8rem;
-  height: 1px;
-  margin: 2rem auto 0;
-  background: linear-gradient(90deg, transparent, var(--muse-gold), transparent);
-  position: relative;
-}
-.muse-hero__flourish::after {
-  content: '❦';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: var(--muse-gold);
-  background: var(--muse-parchment);
-  padding: 0 0.5rem;
-  font-size: 1rem;
-}
-
-.muse-cta {
-  display: inline-block;
-  margin-top: 1.75rem;
-  padding: 0.7rem 1.6rem;
-  border-radius: var(--oz-radius-full);
-  background: var(--muse-blush);
-  color: var(--oz-accent-fg);
-  text-decoration: none;
-  font-family: var(--oz-font-body);
-  font-size: 1.05rem;
-  box-shadow: 0 6px 20px -8px color-mix(in oklab, var(--muse-blush) 60%, transparent);
-  transition: transform var(--oz-dur-fast) var(--oz-ease-out);
-}
-.muse-cta:hover {
-  transform: translateY(-2px);
-}
-
-.muse-intro {
-  max-width: 60ch;
-  margin: 2.5rem auto 0;
-  padding: 0 1rem;
-  text-align: center;
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--muse-ink-mute);
-  font-family: var(--oz-font-body);
-}
+/* Full-width layout; reading text keeps about 70 characters per line. */
+.lede, .muse-intro { max-width: 70ch; }

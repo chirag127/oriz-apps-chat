@@ -1,20 +1,23 @@
 // @ts-check
 import { defineConfig } from 'astro/config'
+import { fileURLToPath } from 'node:url'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import tailwind from '@tailwindcss/vite'
-import AstroPWA from '@vite-pwa/astro'
+import { AstroPWAIntegration as AstroPWA } from '@vite-pwa/astro'
 
 export default defineConfig({
   site: 'https://muse.oriz.in',
   output: 'static',
+  trailingSlash: 'always',
+  build: { format: 'directory' },
   integrations: [
     react(),
     sitemap(),
     AstroPWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['favicon.svg', 'icons/*.png', 'icons/*.svg', '.well-known/assetlinks.json'],
+      includeAssets: ['favicon.svg'],
       manifest: {
         name: 'oriz Muse',
         short_name: 'Muse',
@@ -27,8 +30,8 @@ export default defineConfig({
         dir: 'ltr',
         description: 'A romantic writing atelier in your browser — generate stories, poems, lyrics, blogs & essays, continue drafts, restyle prose. 100% client-side, no signup.',
         categories: ['productivity'],
-        background_color: '#f7f1e6',
-        theme_color: '#b04a5a',
+        background_color: '#ffffff',
+        theme_color: '#171717',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-256.png', sizes: '256x256', type: 'image/png', purpose: 'any' },
@@ -73,5 +76,8 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwind()],
+    resolve: {
+      alias: { '@chirag127/oz-file': fileURLToPath(new URL('../oz-file/src/index.ts', import.meta.url)) },
+    },
   },
 })
