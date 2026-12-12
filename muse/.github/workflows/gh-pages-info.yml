@@ -1,0 +1,67 @@
+name: Deploy GH Pages info
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "gh-info/**"
+      - ".github/workflows/gh-pages-info.yml"
+  pull_request:
+    paths:
+      - "gh-info/**"
+      - ".github/workflows/gh-pages-info.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate static info page
+        run: |
+          test -s gh-info/index.html
+          test -f gh-info/.nojekyll
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class InfoPage(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.tags = set()
+
+              def handle_starttag(self, tag, attrs):
+                  self.tags.add(tag)
+
+          page = InfoPage()
+          page.feed(Path('gh-info/index.html').read_text(encoding='utf-8'))
+          assert {'html', 'head', 'title', 'body', 'main'} <= page.tags
+          PY
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: gh-info
+          include-hidden-files: true
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
+      - id: deployment
+        uses: actions/deploy-pages@v5

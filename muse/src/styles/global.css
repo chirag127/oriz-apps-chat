@@ -1,0 +1,9 @@
+@import '@chirag127/oriz-design/globals.css';
+@source '../../node_modules/@chirag127/oriz-shell/src';
+
+html { font-size: 18px; }
+body { font-family: var(--font-sans); line-height: 1.6; }
+code, kbd, samp { font-family: var(--font-mono); }
+
+/* Full-width layout; reading text keeps about 70 characters per line. */
+.lede, .muse-intro { max-width: 70ch; }

@@ -1,0 +1,34 @@
+/* Only what Tailwind utilities cannot express: preview prose, flow pulse, drop overlay. */
+.studio-flow { animation: muse-pulse 1.4s ease-in-out infinite; }
+@keyframes muse-pulse {
+  0%, 100% { border-color: var(--input); }
+  50% { border-color: var(--primary); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-flow { animation: none; border-color: var(--primary); }
+}
+
+.studio-preview {
+  flex: 1;
+  min-height: 55vh;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  overflow-wrap: break-word;
+}
+.studio-preview h1, .studio-preview h2, .studio-preview h3 { font-weight: 700; margin: 1rem 0 0.5rem; }
+.studio-preview blockquote { border-left: 3px solid var(--border); margin-inline: 0; padding-inline-start: 1rem; color: var(--muted-foreground); }
+
+.studio-drop {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  background: color-mix(in oklab, var(--background) 85%, transparent);
+  border: 2px dashed var(--primary);
+  border-radius: var(--radius);
+  font-size: 1.25rem; color: var(--foreground);
+  pointer-events: none; z-index: 5;
+}
