@@ -2,6 +2,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { chat, listModels, OzAiError } from '@chirag127/oz-ai'
 import { downloadBlob, onDropZone, readAsText } from '@chirag127/oz-file'
 import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Label,
+  NativeSelect,
+  NativeSelectOption,
+  cn,
+} from '@chirag127/oriz-shell'
+import { Textarea } from './ui/textarea'
+import {
   type ChatMessage,
   type Conversation,
   deriveTitle,
@@ -259,62 +272,71 @@ export default function ChatApp() {
 
   return (
     <div className="chat-shell">
-      <aside className={`chat-side ${sidebarOpen ? 'is-open' : ''}`}>
-        <button className="btn btn-accent side-new" onClick={newChat}>
+      <Card className={cn('chat-side gap-3 p-3', sidebarOpen && 'is-open')}>
+        <Button className="w-full" onClick={newChat}>
           + New chat
-        </button>
-        <div className="side-list au-scroll" role="list" aria-label="Chat history">
-          {history.length === 0 && <p className="side-empty">No saved chats yet.</p>}
+        </Button>
+        <div className="side-list" role="list" aria-label="Chat history">
+          {history.length === 0 && <p className="p-2 text-sm text-muted-foreground">No saved chats yet.</p>}
           {history.map((c) => (
-            <div
-              key={c.id}
-              role="listitem"
-              className={`side-item ${c.id === convo.id ? 'is-active' : ''}`}
-              onClick={() => openConvo(c)}
-              tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && openConvo(c)}
-            >
-              <span className="side-item__title">{c.title}</span>
-              <button
-                className="side-item__del"
+            <div key={c.id} role="listitem" className="flex items-center gap-1">
+              <Button
+                variant={c.id === convo.id ? 'secondary' : 'ghost'}
+                size="sm"
+                className="min-w-0 flex-1 justify-start"
+                onClick={() => openConvo(c)}
+              >
+                <span className="truncate">{c.title}</span>
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 aria-label={`Delete ${c.title}`}
                 onClick={(e) => removeConvo(c.id, e)}
               >
                 ×
-              </button>
+              </Button>
             </div>
           ))}
         </div>
-      </aside>
+      </Card>
 
-      <section className="chat-main">
-        <div className="chat-bar">
-          <button
-            className="btn icon-btn side-toggle"
+      <Card className="chat-main gap-0 py-0">
+        <div className="flex flex-wrap items-end gap-3 border-b px-4 py-3">
+          <Button
+            variant="outline"
+            size="icon"
+            className="side-toggle"
             aria-label="Toggle history"
             onClick={() => setSidebarOpen((o) => !o)}
           >
             ☰
-          </button>
-          <label className="field">
-            <span className="field__label">Model</span>
-            <select
-              className="select"
+          </Button>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="chat-model" className="text-xs text-muted-foreground">
+              Model
+            </Label>
+            <NativeSelect
+              id="chat-model"
+              className="max-w-32 sm:max-w-48"
               value={convo.model}
               onChange={(e) => setConvo((c) => ({ ...c, model: e.target.value }))}
               disabled={busy}
             >
               {models.map((m) => (
-                <option key={m} value={m}>
+                <NativeSelectOption key={m} value={m}>
                   {m === DEFAULT_MODEL ? 'Auto (best available)' : m}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-          </label>
-          <label className="field">
-            <span className="field__label">Preset</span>
-            <select
-              className="select"
+            </NativeSelect>
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="chat-preset" className="text-xs text-muted-foreground">
+              Preset
+            </Label>
+            <NativeSelect
+              id="chat-preset"
+              className="max-w-32 sm:max-w-48"
               value={presetId}
               onChange={(e) => {
                 setPresetId(e.target.value)
@@ -324,24 +346,30 @@ export default function ChatApp() {
               disabled={busy}
             >
               {PRESETS.map((p) => (
-                <option key={p.id} value={p.id}>
+                <NativeSelectOption key={p.id} value={p.id}>
                   {p.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-          </label>
-          <span className={`model-glow ${busy ? 'is-live' : ''}`} title="Active model" aria-hidden />
-          <div className="chat-bar__right">
-            <button className="btn" onClick={exportMd} disabled={empty} title="Export Markdown">
+            </NativeSelect>
+          </div>
+          <Badge variant={busy ? 'default' : 'secondary'} className="self-center" title="Model status">
+            {busy ? 'Working' : 'Ready'}
+          </Badge>
+          <div className="ml-auto flex gap-2">
+            <Button variant="outline" size="sm" onClick={exportMd} disabled={empty} title="Export Markdown">
               ↓ .md
-            </button>
-            <button className="btn" onClick={exportJson} disabled={empty} title="Export JSON">
+            </Button>
+            <Button variant="outline" size="sm" onClick={exportJson} disabled={empty} title="Export JSON">
               ↓ .json
-            </button>
+            </Button>
           </div>
         </div>
 
-        <div className={`chat-stream au-scroll${empty ? ' is-empty' : ''}`} ref={scrollRef} aria-live="polite">
+        <div
+          className={cn('chat-stream', empty && 'is-empty')}
+          ref={scrollRef}
+          aria-live="polite"
+        >
           {empty && (
             <div className="empty-state">
               <h2>Start a conversation</h2>
@@ -349,57 +377,68 @@ export default function ChatApp() {
                 Free AI chat, right in your browser. Pick a model, choose a preset, ask anything.
                 Your history stays on this device.
               </p>
-              <div className="chip-row">
+              <div className="flex flex-wrap justify-center gap-2">
                 {[
                   'Explain quantum entanglement simply',
                   'Write a haiku about the aurora',
                   'Debug this Python error',
                   'Ideas for a weekend project',
                 ].map((s) => (
-                  <button key={s} className="chip" onClick={() => setInput(s)}>
+                  <Button key={s} variant="outline" size="sm" className="rounded-full" onClick={() => setInput(s)}>
                     {s}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
           )}
 
           {convo.messages.map((m, i) => (
-            <div key={i} className={`bubble bubble--${m.role}`}>
-              <div className="bubble__role">{m.role === 'user' ? 'You' : 'Assistant'}</div>
-              {m.role === 'assistant' && rendered && rendered[i] ? (
-                <div
-                  className="bubble__body md"
-                  dangerouslySetInnerHTML={{ __html: rendered[i] }}
-                />
-              ) : (
-                <div className="bubble__body">{m.content}</div>
+            <Card
+              key={i}
+              size="sm"
+              className={cn(
+                'max-w-[92%] gap-1 sm:max-w-[82%]',
+                m.role === 'user' ? 'self-end bg-primary text-primary-foreground' : 'self-start bg-muted'
               )}
-            </div>
+            >
+              <CardContent className="gap-1">
+                <div className="text-xs opacity-75">{m.role === 'user' ? 'You' : 'Assistant'}</div>
+                {m.role === 'assistant' && rendered && rendered[i] ? (
+                  <div
+                    className="bubble__body md"
+                    dangerouslySetInnerHTML={{ __html: rendered[i] }}
+                  />
+                ) : (
+                  <div className="bubble__body">{m.content}</div>
+                )}
+              </CardContent>
+            </Card>
           ))}
 
           {status === 'thinking' && (
-            <div className="bubble bubble--assistant">
-              <div className="bubble__role">Assistant</div>
-              <div className="bubble__body typing">
-                <span></span>
-                <span></span>
-                <span></span>
-              </div>
-            </div>
+            <Card size="sm" className="max-w-[92%] gap-1 self-start bg-muted sm:max-w-[82%]">
+              <CardContent className="gap-1">
+                <div className="text-xs opacity-75">Assistant</div>
+                <div className="typing" role="status" aria-label="Assistant is thinking">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </CardContent>
+            </Card>
           )}
         </div>
 
         {error && (
-          <div className="chat-error" role="alert">
-            {error}
-          </div>
+          <Alert variant="destructive" className="mx-4 mb-2 w-auto">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
 
         <div className="composer" ref={dropRef}>
-          <textarea
+          <Textarea
             ref={taRef}
-            className="composer__input au-scroll"
+            className="max-h-36 flex-1 resize-none"
             placeholder="Message…  (Enter to send · Shift+Enter for newline · drop a .txt/.md file)"
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -408,17 +447,18 @@ export default function ChatApp() {
             aria-label="Message"
           />
           {busy ? (
-            <button className="btn btn-stop" onClick={stop}>
+            <Button variant="destructive" onClick={stop}>
               Stop
-            </button>
+            </Button>
           ) : (
-            <button className="btn btn-accent" onClick={send} disabled={!input.trim()}>
+            <Button onClick={send} disabled={!input.trim()}>
               Send
-            </button>
+            </Button>
           )}
         </div>
-        {modelsLoading && <p className="hint">Loading full model list…</p>}
-      </section>
+        {modelsLoading && <p className="px-4 pb-2 text-xs text-muted-foreground">Loading full model list…</p>}
+      </Card>
     </div>
   )
 }
+
