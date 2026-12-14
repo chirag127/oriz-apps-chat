@@ -7,7 +7,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/chirag127/oriz-chat)](https://github.com/chirag127/oriz-chat/commits)
 [![Built with Astro](https://img.shields.io/badge/Built%20with-Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build)
 
-**Live app:** https://chat.oriz.in · **About:** https://chirag127.github.io/oriz-chat/ · **Repo:** https://github.com/chirag127/oriz-chat
+**Live app:** https://oriz.in/apps/chat/ · **About:** https://chirag127.github.io/oriz-chat/ · **Repo:** https://github.com/chirag127/oriz-chat
 
 A free, streaming AI chat that runs entirely in your browser — no signup, no API key, no server. Multi-turn conversations with a full model picker and automatic multi-provider failover, sanitized markdown rendering, on-device history in IndexedDB, prompt presets, and export. The only network calls are the AI completion requests you initiate; conversations are saved locally and never touch a backend.
 
@@ -80,7 +80,7 @@ oriz-chat/
 
 ## Screenshots
 
-See the live app in action at **https://chat.oriz.in**.
+See the live app in action at **https://oriz.in/apps/chat/**.
 
 ## Quick start
 
@@ -102,7 +102,7 @@ Fully client-side. Optional: set `PUBLIC_GOOGLE_CLIENT_ID` (a Google OAuth web c
 
 One of ~80 sites in the [oriz](https://blog.oriz.in) family — a fleet of small, fast, client-side tools that run **$0 on the Cloudflare free tier**.
 
-> **Hosting:** the canonical live app is served from **Cloudflare Pages** at [chat.oriz.in](https://chat.oriz.in). GitHub Pages serves a separate info/landing page at [chirag127.github.io/oriz-chat](https://chirag127.github.io/oriz-chat/), published from `gh-info/`.
+> **Hosting:** the canonical live app is served from **Cloudflare Pages** at [oriz.in/apps/chat/](https://oriz.in/apps/chat/). GitHub Pages serves a separate info/landing page at [chirag127.github.io/oriz-chat](https://chirag127.github.io/oriz-chat/), published from `gh-info/`.
 
 ## Related projects
 

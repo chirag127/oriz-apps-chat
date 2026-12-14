@@ -1,6 +1,6 @@
 # oriz Chat — full content
 
-> Free, streaming AI chat that runs entirely in your browser. 100% client-side — no upload, no signup, no API key. Live at https://chat.oriz.in
+> Free, streaming AI chat that runs entirely in your browser. 100% client-side — no upload, no signup, no API key. Live at https://oriz.in/apps/chat/
 
 ## What it is
 
@@ -44,7 +44,7 @@ WCAG-AA contrast, keyboard navigation, works from mobile (390px) to desktop (144
 
 ## How to use
 
-1. Open https://chat.oriz.in in any modern browser.
+1. Open https://oriz.in/apps/chat/ in any modern browser.
 2. Pick a provider mode (Auto, in-browser, Pollinations, or your own key).
 3. Optionally choose a prompt preset to set the system prompt.
 4. Type your message and send — responses stream token-by-token.
@@ -79,7 +79,7 @@ Can I use it offline? The app shell is a PWA and installs/caches offline, but AI
 
 ## Links
 
-- Live app: https://chat.oriz.in
+- Live app: https://oriz.in/apps/chat/
 - Info page: https://chirag127.github.io/oriz-chat/
 - Source: https://github.com/chirag127/oriz-chat
 - More oriz.in tools: https://oriz.in

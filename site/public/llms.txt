@@ -4,17 +4,17 @@
 
 ## App
 
-- [Live app](https://chat.oriz.in): the chat tool — pick a model, choose a preset, talk to the AI, all in-browser.
-- [llms-full.txt](https://chat.oriz.in/llms-full.txt): full plain-text content of the site for LLM ingestion.
+- [Live app](https://oriz.in/apps/chat/): the chat tool — pick a model, choose a preset, talk to the AI, all in-browser.
+- [llms-full.txt](https://oriz.in/apps/chat/llms-full.txt): full plain-text content of the site for LLM ingestion.
 
 ## Features
 
-- [Streaming chat](https://chat.oriz.in): token-by-token AI responses from an in-browser model, Pollinations, or your own API key.
-- [Model picker](https://chat.oriz.in): choose Auto, in-browser only, Pollinations only, or your own key.
-- [Prompt presets](https://chat.oriz.in): general, code, brainstorm, explain, rewrite, translate system prompts.
-- [Markdown render](https://chat.oriz.in): sanitized markdown, fenced code, tables and lists.
-- [Private history](https://chat.oriz.in): conversations persist in IndexedDB on your device; browse, reopen, delete.
-- [Export](https://chat.oriz.in): download any conversation as Markdown or JSON.
+- [Streaming chat](https://oriz.in/apps/chat/): token-by-token AI responses from an in-browser model, Pollinations, or your own API key.
+- [Model picker](https://oriz.in/apps/chat/): choose Auto, in-browser only, Pollinations only, or your own key.
+- [Prompt presets](https://oriz.in/apps/chat/): general, code, brainstorm, explain, rewrite, translate system prompts.
+- [Markdown render](https://oriz.in/apps/chat/): sanitized markdown, fenced code, tables and lists.
+- [Private history](https://oriz.in/apps/chat/): conversations persist in IndexedDB on your device; browse, reopen, delete.
+- [Export](https://oriz.in/apps/chat/): download any conversation as Markdown or JSON.
 
 ## About
 

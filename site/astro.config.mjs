@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { AstroPWAIntegration as VitePWA } from '@vite-pwa/astro'
 
 export default defineConfig({
-  site: 'https://chat.oriz.in',
+  site: 'https://oriz.in',
   output: 'static',
   integrations: [
     react(),

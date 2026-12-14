@@ -1,6 +1,6 @@
 import { chromium } from 'playwright'
 
-const URL = 'https://chat.oriz.in'
+const URL = 'https://oriz.in/apps/chat/'
 const args = ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage']
 const browser = await chromium.launch({ headless: true, args })
 
