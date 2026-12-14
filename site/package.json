@@ -14,10 +14,10 @@
   "dependencies": {
     "@astrojs/react": "^7.1.2",
     "@astrojs/sitemap": "^3.7.4",
-    "@chirag127/oriz-design": "file:../../../kit/packages/oriz-design",
-    "@chirag127/oriz-shell": "file:../../../kit/packages/oriz-shell",
+    "@chirag127/oriz-design": "file:../../../../oriz-kit/packages/oriz-design",
+    "@chirag127/oriz-shell": "file:../../../../oriz-kit/packages/oriz-shell",
     "@chirag127/oz-file": "^0.1.0",
-    "@chirag127/sync": "file:../../../kit/packages/sync",
+    "@chirag127/sync": "file:../../../../oriz-kit/packages/sync",
     "@mlc-ai/web-llm": "^0.2.89",
     "@tailwindcss/vite": "^4.1.13",
     "@vite-pwa/astro": "^2.0.0",
