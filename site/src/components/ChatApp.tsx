@@ -305,7 +305,6 @@ export default function ChatApp() {
           + New chat
         </Button>
         <div className="side-list" role="list" aria-label="Chat history">
-          {history.length === 0 && <p className="p-2 text-sm text-muted-foreground">No saved chats yet.</p>}
           {history.map((c) => (
             <div key={c.id} role="listitem" className="flex items-center gap-1">
               <Button
@@ -327,6 +326,7 @@ export default function ChatApp() {
             </div>
           ))}
         </div>
+        {history.length === 0 && <p className="p-2 text-sm text-muted-foreground">No saved chats yet.</p>}
         <div className="flex flex-col gap-2 border-t pt-3">
           <p className="text-xs text-muted-foreground">Backup to your own Google Drive (optional)</p>
           <div className="flex gap-2">
