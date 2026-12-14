@@ -12,7 +12,8 @@ const {
   title = 'oriz Chat — Free AI Chat in Your Browser, No Signup',
   description = 'Free online AI chat — 100% in your browser, no signup, no upload. Runs a small model in your browser first, falls back to Pollinations, or use your own API key. Streaming replies, markdown + code, prompt presets, private on-device history, Markdown/JSON export.',
 } = Astro.props
-const ogImage = new URL('/screenshots/desktop.png', Astro.site)
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const ogImage = new URL(`${base}/screenshots/desktop.png`, Astro.site)
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -23,7 +24,7 @@ const jsonLd = {
   description,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 }
-const nav = [{ label: 'Chat', href: '/' }]
+const nav = [{ label: 'Chat', href: `${base}/` }]
 const more = [{ label: 'GitHub', href: 'https://github.com/chirag127/oriz-chat' }]
 ---
 
@@ -34,15 +35,15 @@ const more = [{ label: 'GitHub', href: 'https://github.com/chirag127/oriz-chat' 
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <script is:inline>
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="manifest" href={`${base}/manifest.webmanifest`} />
+    <link rel="apple-touch-icon" href={`${base}/icons/icon-192.png`} />
+    <script is:inline define:vars={{ base }}>
       if ('serviceWorker' in navigator)
-        addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
+        addEventListener('load', () => navigator.serviceWorker.register(base + '/sw.js', { scope: base + '/' }).catch(() => {}))
     </script>
   </Fragment>
-  <Header slot="header" name="Oriz Chat" homeHref="/" section="Chat" nav={nav} />
+  <Header slot="header" name="Oriz Chat" homeHref={`${base}/`} section="Chat" nav={nav} />
   <slot />
   <Footer slot="footer" name="Oriz Chat" blurb="Free AI chat in your browser. No signup, no upload." sectionTitle="Chat" links={nav} more={more} credit="Chats stay on your device." />
 </Base>
