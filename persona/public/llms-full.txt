@@ -4,7 +4,7 @@
 
 Live app: https://persona.oriz.in
 Source: https://github.com/chirag127/oriz-persona
-License: MIT
+License: AGPL-3.0-or-later
 
 ## What it is
 

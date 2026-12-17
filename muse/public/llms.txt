@@ -24,5 +24,5 @@
 
 - [Live app](https://muse.oriz.in): The writing studio itself.
 - [Info page](https://chirag127.github.io/oriz-muse/): What Muse is, its features, and its tech.
-- [Source code](https://github.com/chirag127/oriz-muse): MIT-licensed repo on GitHub.
+- [Source code](https://github.com/chirag127/oriz-muse): AGPL-3.0-or-later licensed repo on GitHub.
 - [Full LLM text](https://muse.oriz.in/llms-full.txt): Complete site content as clean markdown for AI ingestion.

@@ -2,7 +2,7 @@
 
 > AI character chat — create personas, roleplay, save and share via URL. 100% client-side.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-yellow.svg)](./LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/chirag127/oriz-persona?style=social)](https://github.com/chirag127/oriz-persona/stargazers)
 [![last commit](https://img.shields.io/github/last-commit/chirag127/oriz-persona)](https://github.com/chirag127/oriz-persona/commits/main)
 [![Astro](https://img.shields.io/badge/built%20with-Astro-ff5d01?logo=astro&logoColor=white)](https://astro.build)
@@ -81,4 +81,4 @@ Stable.
 
 ## License
 
-MIT © 2026 Chirag Singhal
+AGPL-3.0-or-later © 2026 Chirag Singhal

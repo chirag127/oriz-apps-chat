@@ -98,4 +98,4 @@ Client-only Astro static site with React 19 islands and Tailwind v4. AI via @chi
 - Live app: https://muse.oriz.in
 - Info page: https://chirag127.github.io/oriz-muse/
 - Source code: https://github.com/chirag127/oriz-muse
-- License: MIT © 2026 Chirag Singhal
+- License: AGPL-3.0-or-later © 2026 Chirag Singhal

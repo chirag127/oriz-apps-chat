@@ -84,4 +84,4 @@ Can I use it offline? The app shell is a PWA and installs/caches offline, but AI
 - Source: https://github.com/chirag127/oriz-chat
 - More oriz.in tools: https://oriz.in
 
-MIT © 2026 Chirag Singhal
+AGPL-3.0-or-later © 2026 Chirag Singhal

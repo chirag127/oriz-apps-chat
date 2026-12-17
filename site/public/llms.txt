@@ -19,5 +19,5 @@
 ## About
 
 - [Info page](https://chirag127.github.io/oriz-chat/): what oriz Chat is, how it works, tech stack.
-- [Source](https://github.com/chirag127/oriz-chat): MIT-licensed source on GitHub.
+- [Source](https://github.com/chirag127/oriz-chat): AGPL-3.0-or-later licensed source on GitHub.
 - [More oriz.in tools](https://oriz.in): the rest of the free oriz.in tool suite.

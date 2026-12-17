@@ -2,7 +2,7 @@
 
 > Free client-side AI chat — multi-turn, model picker, markdown, IndexedDB history, presets, export. No signup, runs in your browser.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-blue.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/chirag127/oriz-chat?style=social)](https://github.com/chirag127/oriz-chat/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/chirag127/oriz-chat)](https://github.com/chirag127/oriz-chat/commits)
 [![Built with Astro](https://img.shields.io/badge/Built%20with-Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build)
@@ -121,4 +121,4 @@ Stable.
 
 ## License
 
-MIT © 2026 Chirag Singhal · chirag@oriz.in
+AGPL-3.0-or-later © 2026 Chirag Singhal · chirag@oriz.in
