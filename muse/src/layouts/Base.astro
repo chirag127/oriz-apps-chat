@@ -12,7 +12,8 @@ const {
   title = 'Muse: Free AI Writing Studio, Stories, Poems, Lyrics, No Signup',
   description = 'Free AI writing studio in your browser. Generate stories, poems, song lyrics, blogs & essays, continue a draft, or rewrite prose in any style. 100% client-side, no upload, no signup.',
 } = Astro.props
-const origin = 'https://muse.oriz.in'
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const origin = 'https://oriz.in/apps/chat/muse'
 const ogImage = `${origin}/favicon.svg`
 const jsonLd = [
   {
@@ -27,20 +28,20 @@ const jsonLd = [
   },
 ]
 const nav = [
-  { label: 'Studio', href: '/#studio' },
-  { label: 'Genres', href: '/#genres' },
+  { label: 'Studio', href: `${base}/#studio` },
+  { label: 'Genres', href: `${base}/#genres` },
 ]
 ---
 <Base title={title} description={description} siteName="Oriz Muse" siteUrl={origin} jsonLd={jsonLd}>
   <Fragment slot="head">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
   </Fragment>
-  <Header slot="header" name="Oriz Muse" homeHref="/" section="Writing" nav={nav} />
+  <Header slot="header" name="Oriz Muse" homeHref={`${base}/`} section="Writing" nav={nav} />
   <slot />
   <Footer
     slot="footer"

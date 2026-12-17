@@ -63,6 +63,8 @@ export default defineConfig({
         // The in-browser model runtime is about 6 MiB. Load it only when a visitor uses it, never precache it.
         globIgnores: ['**/_astro/lib.*.js', '**/_astro/llm.worker-*.js'],
         navigateFallback: `${base}/`,
+        // muse and persona are separate builds under the same base. Do not answer their pages with the chat shell.
+        navigateFallbackDenylist: [/^\/apps\/chat\/(muse|persona)\//],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/([a-z0-9-]+\.)?(pollinations\.ai|deepinfra\.com|puter\.com|g4f\.dev)\/.*/i,

@@ -150,7 +150,7 @@ export default function PersonaStudio() {
 
   async function share() {
     if (!active) return;
-    const url = shareUrl(active, location.origin);
+    const url = shareUrl(active, location.origin + import.meta.env.BASE_URL);
     try {
       await navigator.clipboard.writeText(url);
       flash('Share link copied to clipboard');

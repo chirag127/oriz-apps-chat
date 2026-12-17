@@ -18,10 +18,10 @@
   "dependencies": {
     "@astrojs/react": "^7.1.10",
     "@astrojs/sitemap": "^3.7.7",
-    "@chirag127/oriz-design": "file:../oriz-kit/packages/oriz-design",
-    "@chirag127/oriz-shell": "file:../oriz-kit/packages/oriz-shell",
+    "@chirag127/oriz-design": "file:../../../../oriz-kit/packages/oriz-design",
+    "@chirag127/oriz-shell": "file:../../../../oriz-kit/packages/oriz-shell",
     "@chirag127/oz-ai": "^0.3.3",
-    "@chirag127/oz-file": "file:../oz-file",
+    "@chirag127/oz-file": "^0.1.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vite-pwa/astro": "^2.0.0",
     "astro": "^7.5.1",

@@ -13,7 +13,8 @@ const {
   title = 'Oriz Persona: AI character chat and roleplay, free, no signup',
   description = 'Free AI character chat: build a persona with name, traits & voice, roleplay in speech-bubble chat, save & share by link. 100% in your browser, no signup, no upload.',
 } = Astro.props;
-const origin = 'https://persona.oriz.in';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const origin = 'https://oriz.in/apps/chat/persona';
 const ogImage = `${origin}/icons/icon-512.png`;
 const jsonLd = [
   {
@@ -28,12 +29,12 @@ const jsonLd = [
   },
 ];
 const nav = [
-  { label: 'Characters', href: '/#characters' },
-  { label: 'How it works', href: '/#how' },
+  { label: 'Characters', href: `${base}/#characters` },
+  { label: 'How it works', href: `${base}/#how` },
 ];
 const side = [
-  { label: 'Characters', href: '/#characters' },
-  { label: 'How it works', href: '/#how' },
+  { label: 'Characters', href: `${base}/#characters` },
+  { label: 'How it works', href: `${base}/#how` },
   { label: 'Source code', href: 'https://github.com/chirag127/oriz-persona' },
 ];
 ---
@@ -45,12 +46,12 @@ const side = [
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta property="og:image" content={ogImage} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <script is:inline src="/registerSW.js"></script>
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="manifest" href={`${base}/manifest.webmanifest`} />
+    <link rel="apple-touch-icon" href={`${base}/icons/icon-192.png`} />
+    <script is:inline src={`${base}/registerSW.js`}></script>
   </Fragment>
-  <Header slot="header" name="Oriz Persona" homeHref="/" section="Persona" nav={nav} />
+  <Header slot="header" name="Oriz Persona" homeHref={`${base}/`} section="Persona" nav={nav} />
   <Sidebar slot="sidebar" items={side} label="Persona sections" />
   <slot />
   <Footer

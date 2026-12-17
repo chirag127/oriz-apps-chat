@@ -5,8 +5,13 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { AstroPWAIntegration as AstroPWA } from '@vite-pwa/astro';
 
+// Served under oriz.in/apps/chat/persona/. The chat build copies this output next to its own pages.
+const base = '/apps/chat/persona'
+
 export default defineConfig({
-  site: 'https://persona.oriz.in',
+  site: 'https://oriz.in',
+  base,
+  outDir: '../site/dist/persona',
   output: 'static',
   integrations: [
     react(),
@@ -18,9 +23,9 @@ export default defineConfig({
       manifest: {
         name: 'oriz Persona',
         short_name: 'Persona',
-        id: '/',
-        start_url: '/',
-        scope: '/',
+        id: `${base}/`,
+        start_url: `${base}/`,
+        scope: `${base}/`,
         display: 'standalone',
         orientation: 'any',
         lang: 'en',
@@ -30,21 +35,21 @@ export default defineConfig({
         background_color: '#fff7fb',
         theme_color: '#ff2d93',
         icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: '/icons/icon-256.png', sizes: '256x256', type: 'image/png', purpose: 'any' },
-          { src: '/icons/icon-384.png', sizes: '384x384', type: 'image/png', purpose: 'any' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-          { src: '/icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: `${base}/icons/icon-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: `${base}/icons/icon-256.png`, sizes: '256x256', type: 'image/png', purpose: 'any' },
+          { src: `${base}/icons/icon-384.png`, sizes: '384x384', type: 'image/png', purpose: 'any' },
+          { src: `${base}/icons/icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: `${base}/icons/icon-maskable-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: `${base}/icons/icon.svg`, sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
         ],
         screenshots: [
-          { src: '/screenshots/desktop.png', sizes: '1280x800', type: 'image/png', form_factor: 'wide', label: 'oriz Persona — desktop' },
-          { src: '/screenshots/mobile.png', sizes: '390x844', type: 'image/png', label: 'oriz Persona — mobile' },
+          { src: `${base}/screenshots/desktop.png`, sizes: '1280x800', type: 'image/png', form_factor: 'wide', label: 'oriz Persona — desktop' },
+          { src: `${base}/screenshots/mobile.png`, sizes: '390x844', type: 'image/png', label: 'oriz Persona — mobile' },
         ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest,woff,woff2}'],
-        navigateFallback: '/',
+        navigateFallback: `${base}/`,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/([a-z0-9-]+\.)?pollinations\.ai\/.*/i,
