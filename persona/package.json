@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "AI character chat — create personas, roleplay, save & share via URL. 100% client-side.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
