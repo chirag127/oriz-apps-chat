@@ -1,8 +1,6 @@
 ---
 import '../styles/global.css'
-import Base from '@chirag127/oriz-shell/BaseLayout.astro'
-import Footer from '@chirag127/oriz-shell/Footer.astro'
-import Header from '@chirag127/oriz-shell/Header.astro'
+import PageFrame from '@chirag127/oriz-shell/PageFrame.astro'
 
 interface Props {
   title?: string
@@ -24,17 +22,36 @@ const jsonLd = {
   description,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 }
-const nav = [{ label: 'Chat', href: `${base}/` }]
-const more = [{ label: 'GitHub', href: 'https://github.com/chirag127/oriz-chat' }]
+// Same header nav and sidebar on /apps/chat/, /apps/chat/muse/ and /apps/chat/persona/ (three builds).
+const apps = [
+  { label: 'Chat', href: '/apps/chat/' },
+  { label: 'Muse', href: '/apps/chat/muse/' },
+  { label: 'Persona', href: '/apps/chat/persona/' },
+]
+const tools = [{ label: 'All apps', href: '/apps/' }]
+const more = [{ label: 'Source code', href: 'https://github.com/chirag127/oriz-apps-chat' }]
 ---
 
-<Base title={title} description={description} siteName="Oriz Chat" siteUrl="https://oriz.in/apps/chat/" jsonLd={[jsonLd]}>
+<PageFrame
+  title={title}
+  description={description}
+  siteName="Oriz Chat"
+  siteUrl="https://oriz.in/apps/chat/"
+  jsonLd={[jsonLd]}
+  isAppPage
+  ogImage={ogImage.href}
+  header={{ name: 'Oriz Chat', homeHref: '/apps/chat/', section: 'Chat', nav: apps, tools, toolsLabel: 'More apps' }}
+  sidebar={{ label: 'Chat apps', groups: [{ label: 'Chat apps', items: apps }] }}
+  footer={{
+    name: 'Oriz Chat',
+    blurb: 'Free AI chat in your browser. No signup, no upload.',
+    sectionTitle: 'Chat apps',
+    links: apps,
+    more,
+    credit: 'Chats stay on your device.',
+  }}
+>
   <Fragment slot="head">
-    <meta property="og:image" content={ogImage} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <link rel="manifest" href={`${base}/manifest.webmanifest`} />
     <link rel="apple-touch-icon" href={`${base}/icons/icon-192.png`} />
@@ -43,7 +60,5 @@ const more = [{ label: 'GitHub', href: 'https://github.com/chirag127/oriz-chat' 
         addEventListener('load', () => navigator.serviceWorker.register(base + '/sw.js', { scope: base + '/' }).catch(() => {}))
     </script>
   </Fragment>
-  <Header slot="header" name="Oriz Chat" homeHref={`${base}/`} section="Chat" nav={nav} />
   <slot />
-  <Footer slot="footer" name="Oriz Chat" blurb="Free AI chat in your browser. No signup, no upload." sectionTitle="Chat" links={nav} more={more} credit="Chats stay on your device." />
-</Base>
+</PageFrame>

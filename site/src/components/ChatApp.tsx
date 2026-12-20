@@ -11,9 +11,10 @@ import {
   Label,
   NativeSelect,
   NativeSelectOption,
+  Textarea,
   cn,
 } from '@chirag127/oriz-shell'
-import { Textarea } from './ui/textarea'
+import { DownloadIcon, MenuIcon, PlusIcon, XIcon } from 'lucide-react'
 import {
   type ChatMessage,
   type Conversation,
@@ -302,7 +303,8 @@ export default function ChatApp() {
     <div className="chat-shell">
       <Card className={cn('chat-side gap-3 p-3', sidebarOpen && 'is-open')}>
         <Button className="w-full" onClick={newChat}>
-          + New chat
+          <PlusIcon aria-hidden="true" />
+          New chat
         </Button>
         <div className="side-list" role="list" aria-label="Chat history">
           {history.map((c) => (
@@ -321,7 +323,7 @@ export default function ChatApp() {
                 aria-label={`Delete ${c.title}`}
                 onClick={(e) => removeConvo(c.id, e)}
               >
-                ×
+                <XIcon aria-hidden="true" />
               </Button>
             </div>
           ))}
@@ -351,7 +353,7 @@ export default function ChatApp() {
             aria-label="Toggle history"
             onClick={() => setSidebarOpen((o) => !o)}
           >
-            ☰
+            <MenuIcon aria-hidden="true" />
           </Button>
           <div className="flex flex-col gap-1">
             <Label htmlFor="chat-provider" className="text-xs text-muted-foreground">
@@ -398,10 +400,12 @@ export default function ChatApp() {
           </Badge>
           <div className="ml-auto flex gap-2">
             <Button variant="outline" size="sm" onClick={exportMd} disabled={empty} title="Export Markdown">
-              ↓ .md
+              <DownloadIcon aria-hidden="true" />
+              .md
             </Button>
             <Button variant="outline" size="sm" onClick={exportJson} disabled={empty} title="Export JSON">
-              ↓ .json
+              <DownloadIcon aria-hidden="true" />
+              .json
             </Button>
           </div>
         </div>
@@ -466,7 +470,7 @@ export default function ChatApp() {
                   'Debug this Python error',
                   'Ideas for a weekend project',
                 ].map((s) => (
-                  <Button key={s} variant="outline" size="sm" className="rounded-full" onClick={() => setInput(s)}>
+                  <Button key={s} variant="outline" size="sm" onClick={() => setInput(s)}>
                     {s}
                   </Button>
                 ))}

@@ -1,21 +1,20 @@
 ---
 import '../styles/global.css';
-import Base from '@chirag127/oriz-shell/BaseLayout.astro';
-import Footer from '@chirag127/oriz-shell/Footer.astro';
-import Header from '@chirag127/oriz-shell/Header.astro';
-import Sidebar from '@chirag127/oriz-shell/Sidebar.astro';
+import PageFrame from '@chirag127/oriz-shell/PageFrame.astro';
+import type { TocItem } from '@chirag127/oriz-shell';
 
 interface Props {
   title?: string;
   description?: string;
+  toc?: TocItem[];
 }
 const {
   title = 'Oriz Persona: AI character chat and roleplay, free, no signup',
   description = 'Free AI character chat: build a persona with name, traits & voice, roleplay in speech-bubble chat, save & share by link. 100% in your browser, no signup, no upload.',
+  toc = [],
 } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const origin = 'https://oriz.in/apps/chat/persona';
-const ogImage = `${origin}/icons/icon-512.png`;
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -28,39 +27,41 @@ const jsonLd = [
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   },
 ];
-const nav = [
-  { label: 'Characters', href: `${base}/#characters` },
-  { label: 'How it works', href: `${base}/#how` },
+// Same header nav and sidebar on /apps/chat/, /apps/chat/muse/ and /apps/chat/persona/ (three builds).
+const apps = [
+  { label: 'Chat', href: '/apps/chat/' },
+  { label: 'Muse', href: '/apps/chat/muse/' },
+  { label: 'Persona', href: '/apps/chat/persona/' },
 ];
-const side = [
-  { label: 'Characters', href: `${base}/#characters` },
-  { label: 'How it works', href: `${base}/#how` },
-  { label: 'Source code', href: 'https://github.com/chirag127/oriz-persona' },
-];
+const tools = [{ label: 'All apps', href: '/apps/' }];
+const more = [{ label: 'Source code', href: 'https://github.com/chirag127/oriz-apps-chat' }];
 ---
 
-<Base title={title} description={description} siteName="Oriz Persona" siteUrl={origin} jsonLd={jsonLd}>
+<PageFrame
+  title={title}
+  description={description}
+  siteName="Oriz Persona"
+  siteUrl={`${origin}/`}
+  jsonLd={jsonLd}
+  isAppPage
+  ogImage={`${origin}/icons/icon-512.png`}
+  header={{ name: 'Oriz Chat', homeHref: '/apps/chat/', section: 'Chat', nav: apps, tools, toolsLabel: 'More apps' }}
+  sidebar={{ label: 'Chat apps', groups: [{ label: 'Chat apps', items: apps }] }}
+  toc={toc}
+  footer={{
+    name: 'Oriz Persona',
+    blurb: 'Create AI characters, roleplay in chat, save and share by link. Everything stays in your browser.',
+    sectionTitle: 'Chat apps',
+    links: apps,
+    more,
+    credit: '100% client-side, no signup.',
+  }}
+>
   <Fragment slot="head">
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
-    <meta property="og:image" content={ogImage} />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <link rel="manifest" href={`${base}/manifest.webmanifest`} />
     <link rel="apple-touch-icon" href={`${base}/icons/icon-192.png`} />
     <script is:inline src={`${base}/registerSW.js`}></script>
   </Fragment>
-  <Header slot="header" name="Oriz Persona" homeHref={`${base}/`} section="Persona" nav={nav} />
-  <Sidebar slot="sidebar" items={side} label="Persona sections" />
   <slot />
-  <Footer
-    slot="footer"
-    name="Oriz Persona"
-    blurb="Create AI characters, roleplay in chat, save and share by link. Everything stays in your browser."
-    sectionTitle="Persona"
-    links={nav}
-    more={[{ label: 'Source', href: 'https://github.com/chirag127/oriz-persona' }]}
-    credit="100% client-side, no signup."
-  />
-</Base>
+</PageFrame>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { ArrowLeftIcon, PencilIcon, PlusIcon, Trash2Icon, XIcon } from 'lucide-react';
 import {
   type Persona,
   type ChatMessage,
@@ -196,14 +197,14 @@ export default function PersonaStudio() {
           <div className="bar">
             <h2 className="h">{saved.length ? 'Your characters' : 'Try a starter character'}</h2>
             <div className="bar__actions">
-              <Button onClick={startNew}>+ New character</Button>
+              <Button onClick={startNew}><PlusIcon aria-hidden="true" />New character</Button>
               {saved.length > 0 && <Button variant="outline" onClick={doExport}>Export</Button>}
               <Button variant="outline" onClick={() => fileRef.current?.click()}>Import</Button>
               <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && onImport(e.target.files[0])} />
             </div>
           </div>
           {!saved.length && <p className="muted">These are examples. Chat with one, or hit <b>New character</b> to build your own. Everything stays in your browser.</p>}
-          <div className="grid">
+          <div className="cast-grid">
             {list.map((p) => (
               <Card key={p.id} className="h-full gap-0 py-0">
                 <div className="ccard__top" style={{ background: `linear-gradient(135deg, ${p.accent}, #22d3ee)` }}>
@@ -218,8 +219,8 @@ export default function PersonaStudio() {
                 </CardContent>
                 <CardFooter className="gap-2 px-4 pt-3 pb-4">
                   <Button className="flex-1" onClick={() => openChat(p)}>Chat</Button>
-                  <Button variant="outline" size="icon" onClick={() => editExisting(p)} aria-label={`Edit ${p.name}`}>✏️</Button>
-                  {saved.length > 0 && <Button variant="outline" size="icon" onClick={() => del(p.id)} aria-label={`Delete ${p.name}`}>🗑️</Button>}
+                  <Button variant="outline" size="icon" onClick={() => editExisting(p)} aria-label={`Edit ${p.name}`}><PencilIcon aria-hidden="true" /></Button>
+                  {saved.length > 0 && <Button variant="outline" size="icon" onClick={() => del(p.id)} aria-label={`Delete ${p.name}`}><Trash2Icon aria-hidden="true" /></Button>}
                 </CardFooter>
               </Card>
             ))}
@@ -230,7 +231,7 @@ export default function PersonaStudio() {
       {view === 'edit' && draft && (
         <section className="editor" aria-label="Character editor">
           <div className="bar">
-            <Button variant="outline" onClick={() => setView('gallery')}>← Back</Button>
+            <Button variant="outline" onClick={() => setView('gallery')}><ArrowLeftIcon aria-hidden="true" />Back</Button>
             <h2 className="h">{draft.name ? `Editing ${draft.name}` : 'New character'}</h2>
           </div>
           <div className="editor__grid">
@@ -268,7 +269,7 @@ export default function PersonaStudio() {
               </div>
               <div className="ccard__traits">
                 {draft.traits.map((t) => (
-                  <Button key={t} variant="secondary" size="xs" onClick={() => setDraft({ ...draft, traits: draft.traits.filter((x) => x !== t) })} aria-label={`Remove trait ${t}`}>{t} ✕</Button>
+                  <Button key={t} variant="secondary" size="xs" onClick={() => setDraft({ ...draft, traits: draft.traits.filter((x) => x !== t) })} aria-label={`Remove trait ${t}`}>{t}<XIcon aria-hidden="true" /></Button>
                 ))}
               </div>
             </div>
@@ -290,7 +291,7 @@ export default function PersonaStudio() {
         <section className="chat" aria-label={`Chat with ${active.name}`}>
           <Card className="chat__head gap-0 py-0">
             <CardHeader className="chat__headinner">
-              <Button variant="outline" size="icon" onClick={() => { stop(); setView('gallery'); }} aria-label="Back to characters">←</Button>
+              <Button variant="outline" size="icon" onClick={() => { stop(); setView('gallery'); }} aria-label="Back to characters"><ArrowLeftIcon aria-hidden="true" /></Button>
               <Avatar p={active} size={40} />
               <div className="chat__who">
                 <b>{active.name}</b>

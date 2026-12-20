@@ -217,7 +217,7 @@ export default function Studio() {
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: file drop zone, pointer-only shortcut, the editor stays usable by keyboard
     <div
-      className="relative grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] min-[1800px]:grid-cols-[18rem_minmax(0,1fr)_15rem]"
+      className="relative grid items-start gap-4 @3xl:grid-cols-[18rem_minmax(0,1fr)] @7xl:grid-cols-[18rem_minmax(0,1fr)_15rem]"
       onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
       onDragLeave={() => setDrag(false)}
       onDrop={onDrop}
@@ -338,7 +338,7 @@ export default function Studio() {
         {drag && <div className="studio-drop">Drop a .md or .txt to load it</div>}
       </section>
 
-      <Card size="sm" className="lg:col-span-full min-[1800px]:col-auto">
+      <Card size="sm" className="@3xl:col-span-full @7xl:col-auto">
         <CardHeader>
           <CardTitle>
             <h2 className="text-lg font-semibold">Drafts</h2>

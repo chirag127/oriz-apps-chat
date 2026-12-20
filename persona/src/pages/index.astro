@@ -2,9 +2,14 @@
 import Layout from '../layouts/Layout.astro';
 import PersonaStudio from '../components/PersonaStudio.tsx';
 import { Badge } from '@chirag127/oriz-shell/ui/badge';
+
+const toc = [
+  { id: 'characters', label: 'Characters' },
+  { id: 'how', label: 'How it works' },
+];
 ---
 
-<Layout>
+<Layout toc={toc}>
   <div class="space-y-2">
     <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">AI character chat for roleplay</h1>
     <p class="text-lg text-muted-foreground">

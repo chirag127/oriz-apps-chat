@@ -1,20 +1,20 @@
 ---
-import Base from '@chirag127/oriz-shell/BaseLayout.astro'
-import Footer from '@chirag127/oriz-shell/Footer.astro'
-import Header from '@chirag127/oriz-shell/Header.astro'
+import PageFrame from '@chirag127/oriz-shell/PageFrame.astro'
+import type { TocItem } from '@chirag127/oriz-shell'
 import '../styles/global.css'
 
 interface Props {
   title?: string
   description?: string
+  toc?: TocItem[]
 }
 const {
   title = 'Muse: Free AI Writing Studio, Stories, Poems, Lyrics, No Signup',
   description = 'Free AI writing studio in your browser. Generate stories, poems, song lyrics, blogs & essays, continue a draft, or rewrite prose in any style. 100% client-side, no upload, no signup.',
+  toc = [],
 } = Astro.props
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 const origin = 'https://oriz.in/apps/chat/muse'
-const ogImage = `${origin}/favicon.svg`
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -27,28 +27,36 @@ const jsonLd = [
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   },
 ]
-const nav = [
-  { label: 'Studio', href: `${base}/#studio` },
-  { label: 'Genres', href: `${base}/#genres` },
+// Same header nav and sidebar on /apps/chat/, /apps/chat/muse/ and /apps/chat/persona/ (three builds).
+const apps = [
+  { label: 'Chat', href: '/apps/chat/' },
+  { label: 'Muse', href: '/apps/chat/muse/' },
+  { label: 'Persona', href: '/apps/chat/persona/' },
 ]
+const tools = [{ label: 'All apps', href: '/apps/' }]
+const more = [{ label: 'Source code', href: 'https://github.com/chirag127/oriz-apps-chat' }]
 ---
-<Base title={title} description={description} siteName="Oriz Muse" siteUrl={origin} jsonLd={jsonLd}>
+<PageFrame
+  title={title}
+  description={description}
+  siteName="Oriz Muse"
+  siteUrl={`${origin}/`}
+  jsonLd={jsonLd}
+  isAppPage
+  ogImage={`${origin}/icons/icon-512.png`}
+  header={{ name: 'Oriz Chat', homeHref: '/apps/chat/', section: 'Chat', nav: apps, tools, toolsLabel: 'More apps' }}
+  sidebar={{ label: 'Chat apps', groups: [{ label: 'Chat apps', items: apps }] }}
+  toc={toc}
+  footer={{
+    name: 'Oriz Muse',
+    blurb: 'Free AI writing studio. 100% client-side, no upload, no signup.',
+    sectionTitle: 'Chat apps',
+    links: apps,
+    more,
+  }}
+>
   <Fragment slot="head">
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
-    <meta property="og:image" content={ogImage} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
   </Fragment>
-  <Header slot="header" name="Oriz Muse" homeHref={`${base}/`} section="Writing" nav={nav} />
   <slot />
-  <Footer
-    slot="footer"
-    name="Oriz Muse"
-    blurb="Free AI writing studio. 100% client-side, no upload, no signup."
-    sectionTitle="Muse"
-    links={nav}
-    more={[{ label: 'Source', href: 'https://github.com/chirag127/oriz-muse' }]}
-  />
-</Base>
+</PageFrame>

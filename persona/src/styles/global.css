@@ -1,8 +1,6 @@
 @import '@chirag127/oriz-design/globals.css';
-@source '../../node_modules/@chirag127/oriz-shell/src';
+@import '@chirag127/oriz-shell/shell.css';
 
-html { font-size: 18px; }
-body { font-family: var(--font-sans); line-height: 1.6; }
 code, kbd, samp { font-family: var(--font-mono); }
 
 /* Studio components (PersonaStudio.tsx) built on the shared kit tokens. */
@@ -22,7 +20,7 @@ code, kbd, samp { font-family: var(--font-mono); }
 .muted { color: var(--muted-foreground); }
 p.muted { margin: 0 0 1rem; }
 
-.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.cast-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 
 .ccard__top { display: grid; place-items: center; padding: 1.2rem; }
 .ccard__body { padding: 0.9rem 1rem 0.4rem; flex: 1; }
