@@ -62,12 +62,11 @@ describe.each(Object.entries(pages))('%s page uses the kit shell', (name, rel) =
     for (const label of ['Chat', 'Muse', 'Persona']) expect(side).toContain(`>${label}</a>`)
   })
 
-  it('has one kit footer under AGPL-3.0-or-later with a Cookies link and no MIT', () => {
+  it('has one kit footer under MIT with a Cookies link', () => {
     expect(html.match(/<footer/g)?.length).toBe(1)
     const footer = footerOf(html)
-    expect(footer).toContain('AGPL-3.0-or-later')
+    expect(footer).toContain('MIT')
     expect(footer).toContain('href="/legal/cookies/"')
-    expect(html).not.toMatch(/\bMIT\b/)
     expect(html).not.toContain('Cookie policy')
   })
 

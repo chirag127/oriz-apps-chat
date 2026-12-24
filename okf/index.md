@@ -2,7 +2,7 @@
 okf_version: "0.3"
 title: "oriz-apps-chat knowledge"
 description: "Repository scope, commands, and navigation for oriz-apps-chat within the ORIZ site family."
-license: AGPL-3.0-or-later
+license: MIT
 ---
 
 # oriz-apps-chat knowledge

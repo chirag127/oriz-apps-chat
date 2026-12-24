@@ -1,27 +1,52 @@
-/* Only what Tailwind utilities cannot express: preview prose, flow pulse, drop overlay. */
-.studio-flow { animation: muse-pulse 1.4s ease-in-out infinite; }
-@keyframes muse-pulse {
-  0%, 100% { border-color: var(--input); }
-  50% { border-color: var(--primary); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .studio-flow { animation: none; border-color: var(--primary); }
-}
+/* Preview prose and editor states use the canonical kit tokens. */
+.studio-flow { border-color: var(--primary); }
 
 .studio-preview {
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
   min-height: 55vh;
-  font-size: 1rem;
-  line-height: 1.7;
+  font-size: 1.125rem;
+  line-height: 1.75;
   color: var(--foreground);
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.25rem 1.5rem;
-  overflow-wrap: break-word;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  overflow-wrap: anywhere;
 }
-.studio-preview h1, .studio-preview h2, .studio-preview h3 { font-weight: 700; margin: 1rem 0 0.5rem; }
+.studio-preview :where(h1, h2, h3, h4, h5, h6) {
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 1.5rem 0 0.75rem;
+  text-wrap: balance;
+  scroll-margin-block-start: 1.5rem;
+}
+.studio-preview h1 { font-size: 2em; }
+.studio-preview h2 { font-size: 1.5em; }
+.studio-preview h3 { font-size: 1.25em; }
+.studio-preview :where(p, ul, ol, pre, table, blockquote) { margin-block: 1rem; }
+.studio-preview :where(ul, ol) { padding-inline-start: 1.5rem; }
+.studio-preview ul { list-style: disc; }
+.studio-preview ol { list-style: decimal; }
+.studio-preview li + li { margin-block-start: 0.25rem; }
 .studio-preview blockquote { border-left: 3px solid var(--border); margin-inline: 0; padding-inline-start: 1rem; color: var(--muted-foreground); }
+.studio-preview a { text-decoration: underline; text-underline-offset: 0.2em; }
+.studio-preview a:hover { text-decoration-thickness: 2px; }
+.studio-preview a:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.studio-preview pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 1rem;
+  background: var(--muted);
+  font-size: 0.875rem;
+  white-space: pre;
+}
+.studio-preview table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.studio-preview :where(th, td) { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: start; }
+.studio-preview :where(img, video) { max-width: 100%; height: auto; }
+.studio-preview > :first-child { margin-block-start: 0; }
+.studio-preview > :last-child { margin-block-end: 0; }
 
 .studio-drop {
   position: absolute; inset: 0;

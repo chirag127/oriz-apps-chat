@@ -37,7 +37,6 @@ import {
   providerLabel,
   streamPollinations,
   streamWithFallback,
-  type ProviderId,
   type ProviderImpls,
   type ProviderMode,
   type ProviderSettings,
@@ -64,10 +63,11 @@ export default function ChatApp() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [renderMd, setRenderMd] = useState<((s: string) => string) | null>(null)
 
-  const abortRef = useRef<AbortController | null>(null)
+  const requestRef = useRef<{ controller: AbortController; conversation: Conversation } | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const dropRef = useRef<HTMLDivElement>(null)
   const taRef = useRef<HTMLTextAreaElement>(null)
+  const historyToggleRef = useRef<HTMLButtonElement>(null)
 
   const preset = presetById(presetId) ?? PRESETS[0]
 
@@ -140,14 +140,27 @@ export default function ChatApp() {
   }, [])
 
   const stop = useCallback(() => {
-    abortRef.current?.abort()
-    abortRef.current = null
+    const request = requestRef.current
+    requestRef.current = null
+    if (request) {
+      request.controller.abort()
+      persist(request.conversation)
+    }
     setStatus('idle')
+  }, [persist])
+
+  useEffect(() => () => {
+    const request = requestRef.current
+    requestRef.current = null
+    if (request) {
+      request.controller.abort()
+      void saveConversation(request.conversation).catch(() => {})
+    }
   }, [])
 
   const send = useCallback(async () => {
     const text = input.trim()
-    if (!text || status === 'thinking' || status === 'streaming') return
+    if (!text || requestRef.current) return
     setError('')
 
     const now = Date.now()
@@ -163,7 +176,9 @@ export default function ChatApp() {
     setStatus('thinking')
 
     const ac = new AbortController()
-    abortRef.current = ac
+    const request = { controller: ac, conversation: base }
+    requestRef.current = request
+    persist(base)
 
     const apiMsgs = toApiMessages(base.messages, preset.system)
     const webgpu = typeof navigator !== 'undefined' && 'gpu' in navigator
@@ -177,51 +192,45 @@ export default function ChatApp() {
       key: makeKeyProvider(settings.key),
     }
 
-    const applyAssistant = (acc: string, aiTs: number, provider: string) =>
-      setConvo((c) => {
-        const msgs = [...c.messages]
-        const last = msgs[msgs.length - 1]
-        if (last?.role === 'assistant' && last.ts === aiTs) {
-          msgs[msgs.length - 1] = { ...last, content: acc, provider }
-        } else {
-          msgs.push({ role: 'assistant', content: acc, ts: aiTs, provider })
-        }
-        return { ...c, messages: msgs, updatedAt: Date.now() }
-      })
+    const applyAssistant = (acc: string, aiTs: number, provider: string) => {
+      const c = request.conversation
+      const msgs = [...c.messages]
+      const last = msgs[msgs.length - 1]
+      if (last?.role === 'assistant' && last.ts === aiTs) {
+        msgs[msgs.length - 1] = { ...last, content: acc, provider }
+      } else {
+        msgs.push({ role: 'assistant', content: acc, ts: aiTs, provider })
+      }
+      request.conversation = { ...c, messages: msgs, updatedAt: Date.now() }
+      setConvo(request.conversation)
+    }
 
     const finish = () => {
-      abortRef.current = null
+      if (requestRef.current !== request) return
+      requestRef.current = null
       setStatus('idle')
-      setConvo((c) => {
-        const done = { ...c, updatedAt: Date.now() }
-        persist(done)
-        return done
-      })
+      persist(request.conversation)
     }
 
     try {
       const chain = planChain(settings.mode, { webgpu })
       let acc = ''
-      let used: ProviderId | null = null
       const aiTs = Date.now()
       for await (const d of streamWithFallback(chain, impls, apiMsgs, ac.signal)) {
+        if (requestRef.current !== request) return
         setStatus('streaming')
-        used = d.provider
         acc += d.delta
         applyAssistant(acc, aiTs, providerLabel(d.provider, settings))
       }
-      void used
       finish()
     } catch (e) {
-      if (ac.signal.aborted) {
-        finish()
-        return
-      }
-      abortRef.current = null
+      if (requestRef.current !== request) return
+      finish()
+      if (ac.signal.aborted) return
       setStatus('error')
       setError(e instanceof Error ? e.message : 'Something went wrong.')
     }
-  }, [input, status, convo, preset.system, persist, settings])
+  }, [input, convo, preset.system, persist, settings])
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -247,9 +256,9 @@ export default function ChatApp() {
 
   const removeConvo = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation()
+    if (id === convo.id) newChat()
     await deleteConversation(id)
     refreshHistory()
-    if (id === convo.id) newChat()
   }
 
   const exportMd = () => {
@@ -300,8 +309,29 @@ export default function ChatApp() {
   }, [convo.messages, renderMd])
 
   return (
-    <div className="chat-shell">
-      <Card className={cn('chat-side gap-3 p-3', sidebarOpen && 'is-open')}>
+    <div
+      className="chat-shell"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && sidebarOpen && historyToggleRef.current?.offsetWidth) {
+          event.preventDefault()
+          setSidebarOpen(false)
+          historyToggleRef.current.focus()
+        }
+      }}
+    >
+      <Button
+        ref={historyToggleRef}
+        variant="outline"
+        size="icon"
+        className="side-toggle"
+        aria-label="Toggle history"
+        aria-controls="chat-history"
+        aria-expanded={sidebarOpen}
+        onClick={() => setSidebarOpen((o) => !o)}
+      >
+        <MenuIcon aria-hidden="true" />
+      </Button>
+      <Card id="chat-history" className={cn('chat-side gap-3 p-3', sidebarOpen && 'is-open')}>
         <Button className="w-full" onClick={newChat}>
           <PlusIcon aria-hidden="true" />
           New chat
@@ -346,15 +376,6 @@ export default function ChatApp() {
 
       <Card className="chat-main gap-0 py-0">
         <div className="flex flex-wrap items-end gap-3 border-b px-4 py-3">
-          <Button
-            variant="outline"
-            size="icon"
-            className="side-toggle"
-            aria-label="Toggle history"
-            onClick={() => setSidebarOpen((o) => !o)}
-          >
-            <MenuIcon aria-hidden="true" />
-          </Button>
           <div className="flex flex-col gap-1">
             <Label htmlFor="chat-provider" className="text-xs text-muted-foreground">
               Provider

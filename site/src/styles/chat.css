@@ -1,26 +1,30 @@
 /* ChatApp layout only. Controls come from shadcn/ui (@chirag127/oriz-shell). */
 .chat-shell {
   display: grid;
-  grid-template-columns: 16rem 1fr;
+  grid-template-columns: 16rem minmax(0, 1fr);
   gap: 1rem;
   height: min(78vh, 46rem);
+  height: min(78dvh, 46rem);
   min-height: 30rem;
   position: relative;
 }
-.chat-side { overflow: hidden; }
-.side-list { display: flex; flex-direction: column; gap: 0.25rem; overflow-y: auto; flex: 1; }
-.chat-main { min-width: 0; overflow: hidden; }
+.chat-side { min-width: 0; min-height: 0; overflow: hidden; }
+.side-list { display: flex; flex-direction: column; gap: 0.25rem; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; flex: 1; padding: 0.25rem; }
+.chat-main { min-width: 0; min-height: 0; overflow: hidden; }
 
-.chat-stream { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
-.chat-stream.is-empty { justify-content: center; }
-.bubble__body { white-space: pre-wrap; word-break: break-word; }
+.chat-stream { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+.chat-stream.is-empty { justify-content: flex-start; }
+.chat-stream > * { min-width: 0; flex-shrink: 0; }
+.bubble__body { min-width: 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.125rem; line-height: 1.75; }
+.md { white-space: normal; overflow-x: auto; }
 
 .md :where(p) { margin: 0.5rem 0; }
-.md :where(h1,h2,h3,h4) { margin: 0.8rem 0 0.4rem; font-weight: 600; }
+.md :where(h1,h2,h3,h4) { margin: 0.8rem 0 0.4rem; font-weight: 600; text-wrap: balance; scroll-margin-top: 1rem; }
 .md :where(ul,ol) { margin: 0.5rem 0; padding-left: 1.4rem; }
-.md :where(a) { text-decoration: underline; }
+.md :where(a) { text-decoration: underline; text-underline-offset: 0.2em; }
+.md :where(a):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .md :where(code) { font-size: 0.86em; background: var(--background); padding: 0.1em 0.35em; border-radius: 0.3rem; }
-.md :where(pre) { background: var(--background); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem; overflow-x: auto; }
+.md :where(pre) { max-width: 100%; background: var(--background); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem; overflow-x: auto; overscroll-behavior-x: contain; white-space: pre; }
 .md :where(pre code) { background: none; padding: 0; }
 .md :where(blockquote) { border-left: 3px solid var(--border); margin: 0.6rem 0; padding-left: 0.8rem; color: var(--muted-foreground); }
 .md :where(table) { border-collapse: collapse; margin: 0.6rem 0; }
@@ -33,23 +37,27 @@
 @keyframes typing-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-0.3rem); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .typing span { animation: none; } }
 
-.empty-state { margin: auto; text-align: center; max-width: 34rem; padding: 1.5rem 0; }
-.empty-state h2 { font-size: 1.5rem; font-weight: 600; }
-.empty-state p { color: var(--muted-foreground); margin: 0.6rem 0 1.2rem; }
+.empty-state { margin: auto; min-width: 0; width: 100%; text-align: center; max-width: 34rem; padding: 1.5rem 0; }
+.empty-state h2 { font-size: 1.5rem; font-weight: 600; text-wrap: balance; }
+.empty-state p { color: var(--muted-foreground); margin: 0.6rem 0 1.2rem; line-height: 1.6; text-wrap: pretty; }
+.empty-state button { max-width: 100%; height: auto; min-height: 2rem; white-space: normal; overflow-wrap: anywhere; }
 
-.composer { display: flex; gap: 0.75rem; padding: 0.75rem 1rem; border-top: 1px solid var(--border); align-items: flex-end; }
+.composer { display: flex; flex-shrink: 0; gap: 0.75rem; padding: 0.75rem 1rem; border-top: 1px solid var(--border); align-items: flex-end; }
+.composer textarea { min-width: 0; }
 .composer.oz-dragover { outline: 2px dashed var(--ring); outline-offset: -6px; background: var(--muted); }
 .side-toggle { display: none; }
 
 /* The kit sidebar takes width from md up, so the two panes switch on the width of the chat area, not the viewport. */
 .chat-wrap { container: chat / inline-size; }
 @container chat (max-width: 46rem) {
-  .chat-shell { grid-template-columns: 1fr; height: min(82vh, 52rem); }
+  .chat-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: min(82vh, 52rem); height: min(82dvh, 52rem); }
+  .chat-main { grid-area: 2 / 1; }
   .chat-side {
+    grid-area: 2 / 1;
     position: absolute; z-index: 20; inset: 0 30% 0 0;
     transform: translateX(-105%); visibility: hidden; transition: transform 0.2s, visibility 0.2s;
   }
   .chat-side.is-open { transform: none; visibility: visible; }
-  .side-toggle { display: inline-flex; }
+  .side-toggle { display: inline-flex; grid-area: 1 / 1; justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { .chat-side { transition: none; } }
