@@ -1,34 +1,42 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="oriz-static">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>About Muse — AI Writing Studio | oriz-muse</title>
 <meta name="description" content="About oriz-muse: a free, 100% client-side AI writing studio (stories, poems, lyrics, blog, essays). This is the project info page — the live tool is at muse.oriz.in." />
 <link rel="canonical" href="https://chirag127.github.io/oriz-muse/" />
-<style>
-  :root { color-scheme: light dark; --fg:#1a1a1a; --muted:#555; --bg:#fafafa; --card:#fff; --border:#e4e4e4; --accent:#7a5cff; }
-  @media (prefers-color-scheme: dark) { :root { --fg:#eaeaea; --muted:#a0a0a0; --bg:#141414; --card:#1d1d1d; --border:#333; --accent:#9d86ff; } }
-  * { box-sizing: border-box; }
-  body { margin:0; font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--fg); background:var(--bg); }
-  main { max-width:720px; margin:0 auto; padding:3rem 1.25rem 4rem; }
-  .badge { display:inline-block; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); border:1px solid var(--accent); border-radius:999px; padding:.2rem .7rem; }
-  h1 { font-size:2rem; margin:.8rem 0 .3rem; }
-  .tagline { color:var(--muted); font-size:1.1rem; margin:0 0 1.5rem; }
-  .cta { display:flex; gap:.7rem; flex-wrap:wrap; margin:1.5rem 0 2rem; }
-  a.btn { text-decoration:none; padding:.6rem 1.1rem; border-radius:8px; font-weight:600; border:1px solid var(--border); color:var(--fg); background:var(--card); }
-  a.btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-  h2 { font-size:1.15rem; margin:2rem 0 .6rem; }
-  ul { padding-left:1.2rem; }
-  li { margin:.35rem 0; }
-  .note { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1rem 1.2rem; margin:1.5rem 0; color:var(--muted); }
-  code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:.1rem .35rem; font-size:.9em; }
-  footer { margin-top:2.5rem; padding-top:1.2rem; border-top:1px solid var(--border); color:var(--muted); font-size:.9rem; }
-  a { color:var(--accent); }
-</style>
+  <link rel="stylesheet" href="./oriz-design.css" />
+  <script>
+    const theme = matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = () => document.documentElement.classList.toggle('dark', theme.matches);
+    applyTheme();
+    theme.addEventListener('change', applyTheme);
+  </script>
+  <style>
+    .oriz-static .oriz-page { max-width: 52rem; padding-block: clamp(2rem, 6vw, 4rem); }
+    h1 { margin-block: 1rem; }
+    h2 { margin-block: 2rem .75rem; }
+    a { color: var(--primary); }
+    .badge, .tag, .kicker { color: var(--muted-foreground); font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; }
+    .lede, .lead, .tagline, .tech, .muted, .note, .sub { color: var(--muted-foreground); }
+    .grad, .mono, .dot, h1 .a { color: var(--primary); }
+    .cta, .cta-row, .links { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.5rem 2rem; }
+    .btn, .cta > a, .links > a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .6rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); color: var(--card-foreground); font-size: 1rem; font-weight: 600; }
+    .btn:hover, .cta > a:hover, .links > a:hover { background: var(--muted); }
+    .btn.primary, .btn.btn--primary, .cta > .primary, .links > .primary, :is(.btn.primary, .btn.btn--primary, .cta > .primary, .links > .primary):hover { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+    .oriz-card, section { margin-block: 1.5rem; }
+    .oriz-grid .oriz-card { margin: 0; }
+    .oriz-card > b { display: block; }
+    .oriz-card > span { color: var(--muted-foreground); }
+    code { background: var(--muted); border-radius: var(--radius-sm); padding: .1rem .35rem; font-size: .9em; }
+    li { margin-block: .35rem; }
+    footer { margin-top: 2.5rem; font-size: 1rem; }
+  </style>
 </head>
 <body>
-<main>
+  <a class="oriz-skip" href="#main">Skip to content</a>
+<main id="main" tabindex="-1" class="oriz-page oriz-reading">
   <span class="badge">Project info</span>
   <h1>Muse — AI Writing Studio</h1>
   <p class="tagline">An AI writing studio for stories, poems, lyrics, and blogs — rewrite, continue, generate. This page is <em>about</em> the project; the live tool lives elsewhere.</p>
@@ -39,7 +47,7 @@
     <a class="btn" href="https://muse.oriz.in/llms.txt">llms.txt</a>
   </div>
 
-  <div class="note">This is the project info page. To actually write, use the live app at <a href="https://muse.oriz.in">muse.oriz.in</a>.</div>
+  <div class="note oriz-card">This is the project info page. To actually write, use the live app at <a href="https://muse.oriz.in">muse.oriz.in</a>.</div>
 
   <h2>What it is</h2>
   <p>Muse is a free AI writing studio: draft short <strong>stories</strong>, <strong>poems</strong>, song <strong>lyrics</strong>, <strong>blog</strong> posts, <strong>essays</strong>, and <strong>screenplays</strong>. Seed a topic to generate, hand it a draft to <strong>continue</strong> in your voice, or <strong>rewrite</strong> any passage in a chosen style and tone.</p>
