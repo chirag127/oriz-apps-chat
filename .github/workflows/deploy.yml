@@ -16,29 +16,43 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: site
+        working-directory: w/subs/oriz-apps/subs/oriz-apps-chat/site
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: w/subs/oriz-apps/subs/oriz-apps-chat
+
+      - uses: actions/checkout@v4
+        with:
+          repository: chirag127/oriz-kit
+          ref: cfd05dc72abc26fa93398311911ca029f2bdf34f
+          path: w/subs/oriz-misc/subs/oriz-kit
+          submodules: recursive
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
-      - name: "Resolve file deps to npm registry"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.28.0
+
+      - name: Build shared kit
+        working-directory: w/subs/oriz-misc/subs/oriz-kit
         run: |
-          sed -i 's|"file:\.\./design-system/packages/oz-ai"|"^0.3.1"|g; s|"file:\.\./design-system/packages/oz-chrome"|"^0.1.0"|g; s|"file:\.\./design-system/packages/oz-file"|"^0.1.0"|g; s|"file:\.\./design-system/packages/oz-tokens-base"|"^0.1.0"|g' package.json
-          rm -f package-lock.json
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm --filter @chirag127/oriz-shell build
 
-      - run: npm install --legacy-peer-deps
+      - run: pnpm install --frozen-lockfile --ignore-scripts
 
-      - run: npm run build
+      - run: pnpm run build
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: site
+          workingDirectory: w/subs/oriz-apps/subs/oriz-apps-chat/site
           command: pages deploy dist --project-name=oriz-chat --branch=main

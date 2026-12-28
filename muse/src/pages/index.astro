@@ -21,7 +21,8 @@ const genres = GENRES.map((g) => ({ title: g.label, href: '#studio', description
     </p>
   </div>
 
-  <section id="studio" class="@container mt-6 scroll-mt-4">
+  <section id="studio" class="@container mt-6 scroll-mt-4" aria-labelledby="studio-heading">
+    <h2 id="studio-heading" class="sr-only">Writing studio</h2>
     <Studio client:load />
   </section>
 
