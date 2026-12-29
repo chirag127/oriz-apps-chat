@@ -24,7 +24,7 @@ AI character chat. Build a persona — name, traits, voice, opening line, scene 
 ```mermaid
 flowchart LR
     Builder[Persona builder<br/>name · traits · voice · scene] --> Chat[Roleplay chat]
-    Chat -->|streaming reply| AI["@chirag127/oz-ai<br/>g4f, no key"]
+    Chat -->|streaming reply| AI["@chirag127/oriz-ai<br/>g4f, no key"]
     AI --> Chat
     Builder --> Store[(IndexedDB<br/>idb-keyval)]
     Store <-->|export / import JSON| Cast[Your cast]
@@ -35,7 +35,7 @@ flowchart LR
 ## Features
 
 - **Persona builder** — name, tagline, personality traits, voice/tone, opening greeting, scene, card colour.
-- **Roleplay chat** — streaming, in-character replies via [`@chirag127/oz-ai`](https://github.com/chirag127/design-system) (wraps g4f/gpt4free, multi-provider failover, no API key). Stop/restart mid-chat.
+- **Roleplay chat** — streaming, in-character replies via [`@chirag127/oriz-ai`](https://github.com/chirag127/oriz-kit) (wraps g4f/gpt4free, multi-provider failover, no API key). Stop/restart mid-chat.
 - **Trading-card gallery** — every character is a holographic card. Starter characters included.
 - **Save locally** — IndexedDB (`idb-keyval`). Export/import your whole cast as JSON.
 - **Share by URL** — the persona is packed into the link with `lz-string`; open it anywhere to chat.

@@ -4,14 +4,23 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>About oriz Persona — AI character chat</title>
-  <meta name="description" content="About oriz Persona: build AI characters, roleplay, save locally, and share by URL. 100% client-side, no signup, no upload. Project info page; live app at persona.oriz.in." />
+  <meta name="description" content="About oriz Persona: build AI characters, roleplay, save locally, and share by URL. 100% client-side, no signup, no upload. Project info page; live app at oriz.in/apps/chat/persona/." />
   <link rel="canonical" href="https://chirag127.github.io/oriz-persona/" />
   <link rel="stylesheet" href="./oriz-design.css" />
   <script>
     const theme = matchMedia('(prefers-color-scheme: dark)');
-    const applyTheme = () => document.documentElement.classList.toggle('dark', theme.matches);
+    const applyTheme = () => {
+      let choice;
+      try { choice = localStorage.getItem('theme'); } catch {}
+      const dark = choice === 'dark' || (choice !== 'light' && theme.matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    };
     applyTheme();
     theme.addEventListener('change', applyTheme);
+    addEventListener('storage', (event) => {
+      if (event.key === 'theme' || event.key === null) applyTheme();
+    });
   </script>
   <style>
     .oriz-static .oriz-page { max-width: 52rem; padding-block: clamp(2rem, 6vw, 4rem); }
@@ -42,14 +51,14 @@
     <p class="lead">AI character chat — build personas, roleplay, save them, and share any character via a single URL.</p>
 
     <div class="cta">
-      <a class="btn primary" href="https://persona.oriz.in">Open the live app &rarr;</a>
+      <a class="btn primary" href="https://oriz.in/apps/chat/persona/">Open the live app &rarr;</a>
       <a class="btn" href="https://github.com/chirag127/oriz-persona">Source on GitHub</a>
-      <a class="btn" href="https://persona.oriz.in/llms.txt">llms.txt</a>
+      <a class="btn" href="https://oriz.in/apps/chat/persona/llms.txt">llms.txt</a>
     </div>
 
     <div class="note oriz-card">
       This is the <strong>project info page</strong>, not the tool. The live app runs at
-      <a href="https://persona.oriz.in">persona.oriz.in</a>.
+      <a href="https://oriz.in/apps/chat/persona/">oriz.in/apps/chat/persona/</a>.
     </div>
 
     <h2>What it is</h2>
@@ -68,13 +77,13 @@
     <h2>Tech</h2>
     <ul>
       <li>Client-only <strong>Astro</strong> static site (React 19 islands, Tailwind v4).</li>
-      <li>AI via <strong>g4f</strong> through <code>@chirag127/oz-ai</code> — multi-provider failover, no API key.</li>
+      <li>AI via <strong>g4f</strong> through <code>@chirag127/oriz-ai</code> — multi-provider failover, no API key.</li>
       <li><strong>PWA-installable</strong>, offline-capable.</li>
       <li><strong>100% in-browser</strong> — no upload, no signup, no server.</li>
     </ul>
 
     <footer>
-      <p>MIT (c) 2026 Chirag Singhal - persona.oriz.in - github.com/chirag127/oriz-persona</p>
+      <p>MIT (c) 2026 Chirag Singhal - oriz.in/apps/chat/persona/ - github.com/chirag127/oriz-persona</p>
     </footer>
   </main>
 </body>

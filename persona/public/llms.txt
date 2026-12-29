@@ -13,7 +13,7 @@ Full LLM text: https://persona.oriz.in/llms-full.txt
 ## Features
 
 - [Persona builder](https://persona.oriz.in): set name, tagline, personality traits, voice/tone, opening greeting, scene/scenario, and card accent colour.
-- [Roleplay chat](https://persona.oriz.in): streaming in-character replies via @chirag127/oz-ai (wraps g4f/gpt4free, multi-provider failover, no API key). Stop/restart mid-chat.
+- [Roleplay chat](https://persona.oriz.in): streaming in-character replies via @chirag127/oriz-ai (wraps g4f/gpt4free, multi-provider failover, no API key). Stop/restart mid-chat.
 - [Trading-card gallery](https://persona.oriz.in): every character is a holographic card; three starter characters included.
 - [Save locally](https://persona.oriz.in): characters persist in the browser via IndexedDB (idb-keyval); export/import the whole cast as JSON.
 - [Share by URL](https://persona.oriz.in): the persona is compressed into the link with lz-string; open it anywhere to chat — nothing is stored server-side.

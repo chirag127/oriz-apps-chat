@@ -19,14 +19,14 @@ Build an AI character with a name, personality, voice and opening scene, then ro
 ## How it works
 
 1. Create a character — give them traits, a voice, an opening line and a scene.
-2. Chat — the character replies in-role via @chirag127/oz-ai (g4f, multi-provider failover, no key).
+2. Chat — the character replies in-role via @chirag127/oriz-ai (g4f, multi-provider failover, no key).
 3. Save to your browser (IndexedDB) — export/import as JSON anytime.
 4. Share — the whole character is packed into the link with LZ-string. Nothing leaves your device otherwise.
 
 ## Features
 
 - Persona builder: name, tagline, personality traits, voice/tone, opening greeting, scene/scenario, and card accent colour.
-- Roleplay chat: streaming, in-character replies via @chirag127/oz-ai (wraps g4f/gpt4free with multi-provider failover, no API key). Stop or restart the reply mid-chat.
+- Roleplay chat: streaming, in-character replies via @chirag127/oriz-ai (wraps g4f/gpt4free with multi-provider failover, no API key). Stop or restart the reply mid-chat.
 - Trading-card gallery: every character is a holographic card. Starter characters are included on first load.
 - Save locally: characters persist in the browser via IndexedDB (idb-keyval). Export/import your whole cast as JSON.
 - Share by URL: the persona is compressed into the link with lz-string; open it anywhere to chat.
@@ -41,8 +41,8 @@ Build an AI character with a name, personality, voice and opening scene, then ro
 ## Tech
 
 - Astro (static build), React 19 islands, Tailwind v4.
-- Shared @chirag127/oz-* packages (oz-ai, oz-chrome, oz-file, oz-tokens-base).
-- AI via @chirag127/oz-ai wrapping g4f/gpt4free — multi-provider failover, no API key. The AI library is dynamically imported only when you send the first message, so first paint is instant.
+- Shared @chirag127 packages (oriz-ai, oz-chrome, oz-file, oz-tokens-base).
+- AI via @chirag127/oriz-ai wrapping g4f/gpt4free — multi-provider failover, no API key. The AI library is dynamically imported only when you send the first message, so first paint is instant.
 - Storage via idb-keyval (IndexedDB); share links via lz-string compression.
 - PWA-installable (offline-capable). SEO + sitemap included.
 
@@ -55,6 +55,6 @@ No backend. No analytics. No cookies. AI requests go directly from your browser 
 - Do I need an account? No. There is no signup and no login.
 - Does it cost anything? No. It is free and there is no paid tier.
 - Where are my characters stored? In your browser's IndexedDB, on your device only.
-- What AI does it use? g4f/gpt4free via @chirag127/oz-ai, with multi-provider failover and no API key.
+- What AI does it use? g4f/gpt4free via @chirag127/oriz-ai, with multi-provider failover and no API key.
 - How does sharing work? The full character is compressed into the share URL with lz-string — opening the link recreates the character locally. Nothing is uploaded.
 - What happens if the AI providers are down? Replies may fail, but your characters and saved chats remain intact.

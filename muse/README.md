@@ -15,7 +15,7 @@
 
 Free AI writing studio in your browser — generate stories, poems, lyrics, blog posts, essays, and screenplays; continue an existing draft in your own voice; or rewrite any passage in a chosen style and tone.
 
-**100% client-side, no upload, no signup, free.** Every keystroke and every draft stays in your browser (IndexedDB). AI runs through [`@chirag127/oz-ai`](https://github.com/chirag127/oz-ai) (wraps g4f / gpt4free with multi-provider failover), so it works without an API key — and if every provider is down, your text is untouched and you keep writing by hand.
+**100% client-side, no upload, no signup, free.** Every keystroke and every draft stays in your browser (IndexedDB). AI runs through [`@chirag127/oriz-ai`](https://github.com/chirag127/oriz-kit) (wraps g4f / gpt4free with multi-provider failover), so it works without an API key — and if every provider is down, your text is untouched and you keep writing by hand.
 
 **⭐ If this is useful, please [star the repo](https://github.com/chirag127/oriz-muse/stargazers) — it helps others find it.**
 
@@ -24,7 +24,7 @@ Free AI writing studio in your browser — generate stories, poems, lyrics, blog
 ```mermaid
 flowchart LR
     Mode{Generate / Continue / Rewrite} --> Prompt[Build prompt<br/>genre · style · tone · length]
-    Prompt --> AI["@chirag127/oz-ai<br/>g4f, keyless, failover"]
+    Prompt --> AI["@chirag127/oriz-ai<br/>g4f, keyless, failover"]
     AI -->|stream| Editor[Editor + gold-nib ink motion]
     Editor --> Store[(IndexedDB drafts)]
     Editor <-->|drag-drop / export| MD[Markdown .md / .txt]
@@ -44,7 +44,7 @@ flowchart LR
 
 ## Tech
 
-Client-only Astro static site with React 19 islands and Tailwind v4. AI via `@chirag127/oz-ai` (g4f / gpt4free, keyless, multi-provider failover). Markdown via `marked` (lazy). Drafts in IndexedDB. PWA-installable. No backend, no accounts, no analytics.
+Client-only Astro static site with React 19 islands and Tailwind v4. AI via `@chirag127/oriz-ai` (g4f / gpt4free, keyless, multi-provider failover). Markdown via `marked` (lazy). Drafts in IndexedDB. PWA-installable. No backend, no accounts, no analytics.
 
 ## Develop
 

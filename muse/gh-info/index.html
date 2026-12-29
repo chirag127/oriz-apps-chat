@@ -4,14 +4,23 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>About Muse — AI Writing Studio | oriz-muse</title>
-<meta name="description" content="About oriz-muse: a free, 100% client-side AI writing studio (stories, poems, lyrics, blog, essays). This is the project info page — the live tool is at muse.oriz.in." />
+<meta name="description" content="About oriz-muse: a free, 100% client-side AI writing studio (stories, poems, lyrics, blog, essays). This is the project info page — the live tool is at oriz.in/apps/chat/muse/." />
 <link rel="canonical" href="https://chirag127.github.io/oriz-muse/" />
   <link rel="stylesheet" href="./oriz-design.css" />
   <script>
     const theme = matchMedia('(prefers-color-scheme: dark)');
-    const applyTheme = () => document.documentElement.classList.toggle('dark', theme.matches);
+    const applyTheme = () => {
+      let choice;
+      try { choice = localStorage.getItem('theme'); } catch {}
+      const dark = choice === 'dark' || (choice !== 'light' && theme.matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    };
     applyTheme();
     theme.addEventListener('change', applyTheme);
+    addEventListener('storage', (event) => {
+      if (event.key === 'theme' || event.key === null) applyTheme();
+    });
   </script>
   <style>
     .oriz-static .oriz-page { max-width: 52rem; padding-block: clamp(2rem, 6vw, 4rem); }
@@ -42,12 +51,12 @@
   <p class="tagline">An AI writing studio for stories, poems, lyrics, and blogs — rewrite, continue, generate. This page is <em>about</em> the project; the live tool lives elsewhere.</p>
 
   <div class="cta">
-    <a class="btn primary" href="https://muse.oriz.in">Open the live app →</a>
+    <a class="btn primary" href="https://oriz.in/apps/chat/muse/">Open the live app →</a>
     <a class="btn" href="https://github.com/chirag127/oriz-muse">Source on GitHub</a>
-    <a class="btn" href="https://muse.oriz.in/llms.txt">llms.txt</a>
+    <a class="btn" href="https://oriz.in/apps/chat/muse/llms.txt">llms.txt</a>
   </div>
 
-  <div class="note oriz-card">This is the project info page. To actually write, use the live app at <a href="https://muse.oriz.in">muse.oriz.in</a>.</div>
+  <div class="note oriz-card">This is the project info page. To actually write, use the live app at <a href="https://oriz.in/apps/chat/muse/">oriz.in/apps/chat/muse/</a>.</div>
 
   <h2>What it is</h2>
   <p>Muse is a free AI writing studio: draft short <strong>stories</strong>, <strong>poems</strong>, song <strong>lyrics</strong>, <strong>blog</strong> posts, <strong>essays</strong>, and <strong>screenplays</strong>. Seed a topic to generate, hand it a draft to <strong>continue</strong> in your voice, or <strong>rewrite</strong> any passage in a chosen style and tone.</p>
@@ -65,13 +74,13 @@
   <h2>Tech</h2>
   <ul>
     <li>Client-only <strong>Astro</strong> static site with React islands.</li>
-    <li>AI via <strong>g4f (gpt4free)</strong> through <code>@chirag127/oz-ai</code>, with multi-provider failover — <strong>no API key</strong>.</li>
+    <li>AI via <strong>g4f (gpt4free)</strong> through <code>@chirag127/oriz-ai</code>, with multi-provider failover — <strong>no API key</strong>.</li>
     <li><strong>PWA-installable</strong>.</li>
     <li><strong>100% in-browser</strong>: no upload, no signup, no server. Drafts stay in IndexedDB on your device.</li>
   </ul>
 
   <footer>
-    <p>Free &amp; MIT licensed. Live app: <a href="https://muse.oriz.in">muse.oriz.in</a> · Repo: <a href="https://github.com/chirag127/oriz-muse">chirag127/oriz-muse</a></p>
+    <p>Free &amp; MIT licensed. Live app: <a href="https://oriz.in/apps/chat/muse/">oriz.in/apps/chat/muse/</a> · Repo: <a href="https://github.com/chirag127/oriz-muse">chirag127/oriz-muse</a></p>
   </footer>
 </main>
 </body>

@@ -2,7 +2,7 @@
 
 Live app: https://muse.oriz.in
 
-Muse is a free, private, 100% client-side AI writing studio that runs entirely in your browser. There is no upload, no signup, and no API key. Every keystroke and every draft stays on your device (stored in IndexedDB). AI generation runs through g4f (gpt4free) via the @chirag127/oz-ai package with multi-provider failover, so it works without an API key — and if every provider is down, your text is untouched and you keep writing by hand.
+Muse is a free, private, 100% client-side AI writing studio that runs entirely in your browser. There is no upload, no signup, and no API key. Every keystroke and every draft stays on your device (stored in IndexedDB). AI generation runs through g4f (gpt4free) via the @chirag127/oriz-ai package with multi-provider failover, so it works without an API key — and if every provider is down, your text is untouched and you keep writing by hand.
 
 ## Hero
 
@@ -91,7 +91,7 @@ Is my writing private? Yes. No backend, no accounts, no analytics. Prompts go di
 
 ## Tech
 
-Client-only Astro static site with React 19 islands and Tailwind v4. AI via @chirag127/oz-ai (wraps g4f / gpt4free, multi-provider failover, keyless). Markdown via marked (lazy-loaded). Drafts in IndexedDB. PWA-installable. 100% in-browser: no upload, no signup, no server.
+Client-only Astro static site with React 19 islands and Tailwind v4. AI via @chirag127/oriz-ai (wraps g4f / gpt4free, multi-provider failover, keyless). Markdown via marked (lazy-loaded). Drafts in IndexedDB. PWA-installable. 100% in-browser: no upload, no signup, no server.
 
 ## Links
 
