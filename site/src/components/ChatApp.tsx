@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { downloadBlob, onDropZone, readAsText } from '@chirag127/oz-file'
+import { downloadBlob, onDropZone, readAsText } from '@chirag127/oriz-file'
 import {
   Alert,
   AlertDescription,
@@ -13,7 +13,7 @@ import {
   NativeSelectOption,
   Textarea,
   cn,
-} from '@chirag127/oriz-shell'
+} from '@chirag127/oriz-ui'
 import { DownloadIcon, MenuIcon, PlusIcon, XIcon } from 'lucide-react'
 import {
   type ChatMessage,

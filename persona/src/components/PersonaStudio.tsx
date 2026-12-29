@@ -15,14 +15,14 @@ import {
 import { PRESETS } from '../lib/presets';
 import { shareUrl, readShared } from '../lib/share';
 import { loadAll, saveOne, removeOne, exportJson, importJson } from '../lib/store';
-import { Alert, AlertDescription } from '@chirag127/oriz-shell/ui/alert';
-import { Badge } from '@chirag127/oriz-shell/ui/badge';
-import { Button } from '@chirag127/oriz-shell/ui/button';
-import { Card, CardContent, CardFooter, CardHeader } from '@chirag127/oriz-shell/ui/card';
-import { Input } from '@chirag127/oriz-shell/ui/input';
-import { Label } from '@chirag127/oriz-shell/ui/label';
-import { NativeSelect, NativeSelectOption } from '@chirag127/oriz-shell/ui/native-select';
-import { Textarea } from '@chirag127/oriz-shell/ui/textarea';
+import { Alert, AlertDescription } from '@chirag127/oriz-ui/alert';
+import { Badge } from '@chirag127/oriz-ui/badge';
+import { Button } from '@chirag127/oriz-ui/button';
+import { Card, CardContent, CardFooter, CardHeader } from '@chirag127/oriz-ui/card';
+import { Input } from '@chirag127/oriz-ui/input';
+import { Label } from '@chirag127/oriz-ui/label';
+import { NativeSelect, NativeSelectOption } from '@chirag127/oriz-ui/native-select';
+import { Textarea } from '@chirag127/oriz-ui/textarea';
 
 type View = 'gallery' | 'edit' | 'chat';
 
@@ -121,22 +121,28 @@ export default function PersonaStudio() {
     setInput('');
     setThinking(true);
     setErr('');
-    abortRef.current = new AbortController();
+    const ac = new AbortController();
+    abortRef.current = ac;
     try {
-      const { chat } = await import('@chirag127/oz-ai');
-      const stream = await chat(
-        history.map((m) => ({ role: m.role, content: m.content })),
-        { system: buildSystemPrompt(active), stream: true, signal: abortRef.current.signal },
-      );
+      // Load AI only after Send, not while browsing or editing characters.
+      const { createAiClient } = await import('@chirag127/oriz-ai');
+      const stream = createAiClient().chat({
+        messages: [
+          { role: 'system', content: buildSystemPrompt(active) },
+          ...history.map((m) => ({ role: m.role, content: m.content })),
+        ],
+        stream: true,
+        signal: ac.signal,
+      });
       let acc = '';
       setMessages([...history, { role: 'assistant', content: '' }]);
       for await (const chunk of stream) {
-        acc += chunk;
+        acc += chunk.content;
         setMessages([...history, { role: 'assistant', content: acc }]);
       }
       if (!acc.trim()) throw new Error('empty');
     } catch (e) {
-      const aborted = (e as Error)?.message === 'aborted';
+      const aborted = ac.signal.aborted || (e as Error)?.message === 'aborted';
       setMessages((m) => m.filter((x) => x.content !== ''));
       if (!aborted) setErr('AI providers are busy — try again in a moment. Your character and chat are safe.');
     } finally {
@@ -167,12 +173,12 @@ export default function PersonaStudio() {
   }
 
   async function doExport() {
-    const { downloadBlob } = await import('@chirag127/oz-file');
+    const { downloadBlob } = await import('@chirag127/oriz-file');
     downloadBlob(new Blob([await exportJson()], { type: 'application/json' }), 'oriz-personas.json');
   }
 
   async function onImport(f: File) {
-    const { readAsText } = await import('@chirag127/oz-file');
+    const { readAsText } = await import('@chirag127/oriz-file');
     try {
       const n = await importJson(await readAsText(f));
       await refresh();
@@ -314,6 +320,7 @@ export default function PersonaStudio() {
             {err && <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>}
           </div>
 
+          <p className="muted">Send shares this character and conversation with external AI providers. Do not enter private or sensitive data.</p>
           <form className="chat__input" onSubmit={(e) => { e.preventDefault(); send(); }}>
             <Textarea
               className="min-h-10 resize-none"

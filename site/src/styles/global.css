@@ -1,4 +1,5 @@
-@import '@chirag127/oriz-design/globals.css';
-@import '@chirag127/oriz-shell/shell.css';
+@import '@chirag127/oriz-theme/globals.css';
+@import '@chirag127/oriz-theme/shell.css';
+@import '@chirag127/oriz-astro/sources.css';
 
 code, kbd, samp, pre { font-family: var(--font-mono); }

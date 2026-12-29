@@ -1,3 +1,10 @@
 allowBuilds:
   esbuild: false
   workerd: false
+overrides:
+  "@chirag127/oriz-astro": "file:vendor/chirag127-oriz-astro-0.1.0.tgz"
+  "@chirag127/oriz-browser": "file:vendor/chirag127-oriz-browser-0.1.0.tgz"
+  "@chirag127/oriz-core": "file:vendor/chirag127-oriz-core-0.1.0.tgz"
+  "@chirag127/oriz-search": "file:vendor/chirag127-oriz-search-0.1.0.tgz"
+  "@chirag127/oriz-theme": "file:vendor/chirag127-oriz-theme-0.1.0.tgz"
+  "@chirag127/oriz-ui": "file:vendor/chirag127-oriz-ui-0.1.0.tgz"

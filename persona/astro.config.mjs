@@ -49,7 +49,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest,woff,woff2}'],
-        navigateFallback: `${base}/`,
+        navigateFallback: base,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/([a-z0-9-]+\.)?pollinations\.ai\/.*/i,

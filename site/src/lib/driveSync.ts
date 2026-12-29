@@ -6,7 +6,7 @@ import {
   type DriveBackupClient,
   type SyncExport,
   type SyncRecord,
-} from '@chirag127/sync';
+} from '@chirag127/oriz-sync';
 import type { Conversation } from './chat';
 
 const KEY_PREFIX = 'chat:';

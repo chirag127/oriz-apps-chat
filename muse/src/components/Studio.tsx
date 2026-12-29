@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { chat } from '@chirag127/oz-ai'
 import { X } from 'lucide-react'
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@chirag127/oriz-shell/ui/accordion'
-import { Alert, AlertDescription } from '@chirag127/oriz-shell/ui/alert'
-import { Badge } from '@chirag127/oriz-shell/ui/badge'
-import { Button } from '@chirag127/oriz-shell/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card'
-import { Input } from '@chirag127/oriz-shell/ui/input'
-import { Label } from '@chirag127/oriz-shell/ui/label'
-import { NativeSelect, NativeSelectOption } from '@chirag127/oriz-shell/ui/native-select'
-import { Textarea } from '@chirag127/oriz-shell/ui/textarea'
-import { downloadBlob, readAsText } from '@chirag127/oz-file'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@chirag127/oriz-ui/accordion'
+import { Alert, AlertDescription } from '@chirag127/oriz-ui/alert'
+import { Badge } from '@chirag127/oriz-ui/badge'
+import { Button } from '@chirag127/oriz-ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@chirag127/oriz-ui/card'
+import { Input } from '@chirag127/oriz-ui/input'
+import { Label } from '@chirag127/oriz-ui/label'
+import { NativeSelect, NativeSelectOption } from '@chirag127/oriz-ui/native-select'
+import { Textarea } from '@chirag127/oriz-ui/textarea'
+import { downloadBlob, readAsText } from '@chirag127/oriz-file'
 import {
   GENRES,
   type Genre,
@@ -104,19 +103,23 @@ export default function Studio() {
       if (!append) setContent('')
       let acc = start
       try {
-        const stream = await chat([{ role: 'user', content: prompt }], {
-          system,
+        // Keep the AI bundle behind the user's Generate, Continue or Rewrite action.
+        const { createAiClient, groupMembers } = await import('@chirag127/oriz-ai')
+        const ai = createAiClient({
+          models: model ? Object.fromEntries(groupMembers('g4f').map((id) => [id, model])) : undefined,
+        })
+        const stream = ai.chat({
+          messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
           stream: true,
           signal: ac.signal,
-          ...(model ? { model } : {}),
         })
         for await (const delta of stream) {
-          acc += delta
+          acc += delta.content
           setContent(acc)
         }
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e)
-        if (msg !== 'aborted')
+        if (!ac.signal.aborted && msg !== 'aborted')
           setError('AI providers are busy. Your text is safe — try again, or keep writing by hand.')
       } finally {
         setBusy(false)
@@ -278,6 +281,7 @@ export default function Studio() {
             <Button type="button" variant="outline" onClick={onRewrite} disabled={busy || !content.trim() || !style} title={!style ? 'Pick a style to rewrite' : 'Rewrite in the chosen style'}>Rewrite</Button>
           </div>
 
+          <p className="text-xs text-muted-foreground">Generate, Continue and Rewrite send your prompt and relevant writing to external AI providers. Do not enter private or sensitive data.</p>
           <Accordion type="multiple">
             <AccordionItem value="library">
               <AccordionTrigger>Prompt library ({items.length})</AccordionTrigger>
@@ -299,7 +303,7 @@ export default function Studio() {
               <AccordionContent className="grid gap-2">
                 <Label htmlFor="muse-model" className="sr-only">Model</Label>
                 <Input id="muse-model" type="text" value={model} placeholder="auto — leave blank" onChange={(e) => setModel(e.target.value)} />
-                <p className="text-xs text-muted-foreground">Blank = auto-router with failover across g4f providers.</p>
+                <p className="text-xs text-muted-foreground">Blank = automatic provider failover. A model choice applies to gpt4free; other fallback providers use their defaults.</p>
               </AccordionContent>
             </AccordionItem>
           </Accordion>

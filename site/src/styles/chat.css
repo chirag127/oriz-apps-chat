@@ -1,4 +1,4 @@
-/* ChatApp layout only. Controls come from shadcn/ui (@chirag127/oriz-shell). */
+/* ChatApp layout only. Controls come from @chirag127/oriz-ui. */
 .chat-shell {
   display: grid;
   grid-template-columns: 16rem minmax(0, 1fr);

@@ -1,6 +1,6 @@
 ---
-import PageFrame from '@chirag127/oriz-shell/PageFrame.astro'
-import type { TocItem } from '@chirag127/oriz-shell'
+import PageFrame from '@chirag127/oriz-astro/PageFrame.astro'
+import type { TocItem } from '@chirag127/oriz-astro'
 import '../styles/global.css'
 
 interface Props {
@@ -44,11 +44,20 @@ const more = [{ label: 'Source code', href: 'https://github.com/chirag127/oriz-a
   jsonLd={jsonLd}
   isAppPage
   ogImage={`${origin}/icons/icon-512.png`}
-  header={{ name: 'Oriz Chat', homeHref: '/apps/chat/', section: 'Chat', nav: apps, tools, toolsLabel: 'More apps' }}
+  header={{ name: 'Oriz Chat', homeHref: '/apps/chat/', nav: apps, tools, toolsLabel: 'More apps' }}
   sidebar={{ label: 'Chat apps', groups: [{ label: 'Chat apps', items: apps }] }}
   toc={toc}
   footer={{
     name: 'Oriz Muse',
+    copyright: 'Oriz · ',
+    license: 'MIT',
+    sourceHref: 'https://github.com/chirag127/oriz-apps-chat',
+    home: { label: 'Oriz home', href: 'https://oriz.in/' },
+    legal: [
+      { label: 'Privacy policy', href: '/legal/privacy/' },
+      { label: 'Terms of use', href: '/legal/terms/' },
+      { label: 'Cookies', href: '/legal/cookies/' },
+    ],
     blurb: 'Free AI writing studio. 100% client-side, no upload, no signup.',
     sectionTitle: 'Chat apps',
     links: apps,

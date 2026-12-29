@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
-import PageFrame from '@chirag127/oriz-shell/PageFrame.astro';
-import type { TocItem } from '@chirag127/oriz-shell';
+import PageFrame from '@chirag127/oriz-astro/PageFrame.astro';
+import type { TocItem } from '@chirag127/oriz-astro';
 
 interface Props {
   title?: string;
@@ -45,11 +45,20 @@ const more = [{ label: 'Source code', href: 'https://github.com/chirag127/oriz-a
   jsonLd={jsonLd}
   isAppPage
   ogImage={`${origin}/icons/icon-512.png`}
-  header={{ name: 'Oriz Chat', homeHref: '/apps/chat/', section: 'Chat', nav: apps, tools, toolsLabel: 'More apps' }}
+  header={{ name: 'Oriz Chat', homeHref: '/apps/chat/', nav: apps, tools, toolsLabel: 'More apps' }}
   sidebar={{ label: 'Chat apps', groups: [{ label: 'Chat apps', items: apps }] }}
   toc={toc}
   footer={{
     name: 'Oriz Persona',
+    copyright: 'Oriz · ',
+    license: 'MIT',
+    sourceHref: 'https://github.com/chirag127/oriz-apps-chat',
+    home: { label: 'Oriz home', href: 'https://oriz.in/' },
+    legal: [
+      { label: 'Privacy policy', href: '/legal/privacy/' },
+      { label: 'Terms of use', href: '/legal/terms/' },
+      { label: 'Cookies', href: '/legal/cookies/' },
+    ],
     blurb: 'Create AI characters, roleplay in chat, save and share by link. Everything stays in your browser.',
     sectionTitle: 'Chat apps',
     links: apps,
